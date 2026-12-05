@@ -1022,7 +1022,7 @@
     .modal-card {
       background: #ffffff;
       width: 100%;
-      max-width: 960px;
+      max-width: 1060px;
       max-height: 88vh;
       border-radius: 16px;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
@@ -1237,10 +1237,16 @@
         <div class="section-header">
           <div class="section-title-group">
             <span class="section-num-badge">①</span>
-            <h2 class="section-title">体験月別人数（結果 × 店舗）</h2>
+            <h2 class="section-title" id="trialMatrixTitle">体験月別人数（結果 × 店舗）</h2>
             <span class="section-subtitle" id="trialMatrixPeriodLabel"></span>
           </div>
-          <span class="section-subtitle">💡 数字をクリックすると該当顧客リストを表示</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="section-subtitle">💡 数字クリックで顧客明細</span>
+            <div class="pill-switch-group" id="trialMatrixBasisPills" title="①の集計基準月（体験月／問合せ月）を切替">
+              <button type="button" class="pill-switch-btn active" data-basis="trialMonth">体験月基準</button>
+              <button type="button" class="pill-switch-btn" data-basis="inquiryMonth">問合せ月基準</button>
+            </div>
+          </div>
         </div>
 
         <div class="table-wrap" id="trialMatrixWrap"></div>
@@ -1347,8 +1353,8 @@
   <div id="toastNotification"></div>
 
   <script>
-    // Default GAS Web App URL (optional: set here before pushing to GitHub Pages so all devices sync automatically)
-    const DEFAULT_GAS_URL = "";
+    // Default GAS Web App URL (pre-configured to match GitHub Pages live sync endpoint)
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzLDkuCWHL_31TsMJX4h7u_y3-wqL5W8vT3zCbxNKUuWSCZ26JnDtAHOmZ_ZYR9HhMK3Q/exec";
     const STORAGE_KEY_GAS_URL = "musefit_inquiry_dash_gas_url_v1";
 
     // Embedded real snapshot from spreadsheets
@@ -1365,7 +1371,8 @@
       todayRange: "day",      // "day" | "tomorrow" | "week" | "month"
       todayStore: "ALL",
       selectedMonth: "",      // e.g. "2026/11" or "ALL_2026"
-      cancelBasis: "trialMonth", // "trialMonth" | "inquiryMonth"
+      trialMatrixBasis: "trialMonth", // "trialMonth" | "inquiryMonth"
+      cancelBasis: "trialMonth",      // "trialMonth" | "inquiryMonth"
       showJoinDetail: false
     };
 
@@ -1454,6 +1461,7 @@
       const set = new Set();
       for (const r of state.data.inquiries || []) {
         if (r.trialMonth && r.trialMonth >= "2026/06") set.add(r.trialMonth);
+        if (r.inquiryMonth && r.inquiryMonth >= "2026/06") set.add(r.inquiryMonth);
       }
       for (const ym of Object.keys(state.data.kpiByMonth || {})) {
         if (ym >= "2026/06") set.add(ym);
@@ -1734,8 +1742,14 @@
     /* =========================================================
        Render ① 体験月別人数（縦軸：結果 × 横軸：店舗 × 値：数）
        ========================================================= */
-    function renderTrialMatrix(records) {
-      document.getElementById("trialMatrixPeriodLabel").textContent = `【${getPeriodDisplayName(state.selectedMonth)}】`;
+    function renderTrialMatrix() {
+      const basisLabel = state.trialMatrixBasis === "trialMonth" ? "体験月基準" : "問合せ月基準";
+      document.getElementById("trialMatrixTitle").textContent =
+        state.trialMatrixBasis === "trialMonth" ? "体験月別人数（結果 × 店舗）" : "問合せ月別人数（結果 × 店舗）";
+      document.getElementById("trialMatrixPeriodLabel").textContent =
+        `【${getPeriodDisplayName(state.selectedMonth)} ・ ${basisLabel}】`;
+
+      const records = filterInquiriesByPeriod(state.selectedMonth, state.trialMatrixBasis);
       const stores = getActiveStoresForRecords(records);
 
       // Collect any unexpected result labels if present
@@ -1815,7 +1829,8 @@
             (res === "ALL" || (r.result || "未設定") === res) &&
             (st === "ALL" || (r.store || "未設定") === st)
           );
-          const title = `① 体験月別人数 明細：${st === "ALL" ? "全店舗" : st} × ${res === "ALL" ? "全結果" : res}（${matched.length}名）`;
+          const headPrefix = state.trialMatrixBasis === "trialMonth" ? "① 体験月別人数（体験月基準）" : "① 問合せ月別人数（問合せ月基準）";
+          const title = `${headPrefix} 明細：${st === "ALL" ? "全店舗" : st} × ${res === "ALL" ? "全結果" : res}（${matched.length}名）`;
           openDrillModal(title, matched);
         });
       });
@@ -2262,7 +2277,7 @@
       renderMonthControls();
       const records = filterInquiriesByPeriod(state.selectedMonth, "trialMonth");
       renderMiniSummaryStrip(records);
-      renderTrialMatrix(records);
+      renderTrialMatrix();
       renderSalesMatrix(records);
       renderKpiSection();
     }
@@ -2277,7 +2292,7 @@
       if (!records || records.length === 0) {
         body.innerHTML = `<p style="text-align:center; color:#777;">該当データがありません</p>`;
       } else {
-        const sorted = [...records].sort((a, b) => (a.trialDate || "").localeCompare(b.trialDate || ""));
+        const sorted = [...records].sort((a, b) => (a.trialDate || a.inquiryDate || "").localeCompare(b.trialDate || b.inquiryDate || ""));
         body.innerHTML = `
           <div class="table-wrap">
             <table class="matrix-table">
@@ -2285,6 +2300,7 @@
                 <tr>
                   <th>お客様名</th>
                   <th>店舗</th>
+                  <th>問合せ日</th>
                   <th>体験日 / 時間</th>
                   <th>担当者</th>
                   <th>結果</th>
@@ -2301,12 +2317,13 @@
                       ${r.age ? `<div style="font-size:10.5px; color:#888;">年齢: ${escapeHtml(r.age)} ／ 経路: ${escapeHtml(r.channel || "-")}</div>` : ""}
                     </td>
                     <td style="text-align:center;">${storeBadgeHtml(r.store)}</td>
+                    <td style="text-align:center; font-size:12px;">${escapeHtml(r.inquiryDate || "-")}</td>
                     <td style="text-align:center;">${escapeHtml(r.trialDate || "未定")} ${escapeHtml(r.trialTime || "")}</td>
                     <td style="text-align:center;">${escapeHtml(r.staff || "-")}</td>
                     <td style="text-align:center;">${resultBadgeHtml(r.result)}</td>
                     <td style="text-align:left;">${escapeHtml(r.courseCategory || "-")}${r.course ? " / " + escapeHtml(r.course) : ""}</td>
                     <td>${r.amount ? fmtYen(r.amount) : "—"}</td>
-                    <td style="text-align:left; max-width:240px; white-space:normal; font-size:11.5px; color:#555;">${escapeHtml(r.note || "")}</td>
+                    <td style="text-align:left; max-width:220px; white-space:normal; font-size:11.5px; color:#555;">${escapeHtml(r.note || "")}</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -2321,7 +2338,7 @@
        Live GAS Sync
        ========================================================= */
     function getConfiguredGasUrl() {
-      return (localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL || "https://script.google.com/macros/s/AKfycbzLDkuCWHL_31TsMJX4h7u_y3-wqL5W8vT3zCbxNKUuWSCZ26JnDtAHOmZ_ZYR9HhMK3Q/exec").trim();
+      return (localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL || "").trim();
     }
 
     async function syncFromGas(manual = false) {
@@ -2442,7 +2459,18 @@
         renderSalesMatrix(records);
       });
 
-      // Cancel rate basis toggle
+      // Trial matrix basis toggle (① 体験月基準 / 問合せ月基準)
+      document.querySelectorAll("#trialMatrixBasisPills .pill-switch-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.trialMatrixBasis = btn.dataset.basis;
+          document.querySelectorAll("#trialMatrixBasisPills .pill-switch-btn").forEach(b =>
+            b.classList.toggle("active", b.dataset.basis === state.trialMatrixBasis)
+          );
+          renderTrialMatrix();
+        });
+      });
+
+      // Cancel rate basis toggle (③ 体験月基準 / 問合せ月基準)
       document.querySelectorAll("#cancelBasisPills .pill-switch-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           state.cancelBasis = btn.dataset.basis;
