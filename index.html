@@ -1814,14 +1814,26 @@
       }
       html += `<td class="${grandTotal > 0 ? "clickable-cell" : ""}" data-drill-res="ALL" data-drill-store="ALL">${fmtNum(grandTotal)}</td></tr>`;
 
-      // Conversion rate reference row
-      html += `<tr class="rate-ref-row"><td>参考：入会率（入会÷総計）</td>`;
+      // 入会率（入会÷総計）
+      html += `<tr class="rate-ref-row"><td>入会率（入会÷総計）</td>`;
       for (const st of stores) {
         const jCnt = records.filter(r => aggStore(r.store) === st && r.result === "入会").length;
         html += `<td>${colTotals[st] ? fmtPct(jCnt, colTotals[st]) : "—"}</td>`;
       }
       const totalJoin = records.filter(r => r.result === "入会").length;
       html += `<td><strong>${grandTotal ? fmtPct(totalJoin, grandTotal) : "—"}</strong></td></tr>`;
+
+      // 体験獲得率（入会÷（総計－キャンセル））
+      html += `<tr class="rate-ref-row"><td>体験獲得率（入会÷（総計－キャンセル））</td>`;
+      for (const st of stores) {
+        const jCnt = records.filter(r => aggStore(r.store) === st && r.result === "入会").length;
+        const cCnt = records.filter(r => aggStore(r.store) === st && r.result === "キャンセル").length;
+        const denom = colTotals[st] - cCnt;
+        html += `<td>${denom > 0 ? fmtPct(jCnt, denom) : "—"}</td>`;
+      }
+      const totalCancel = records.filter(r => r.result === "キャンセル").length;
+      const totalDenom = grandTotal - totalCancel;
+      html += `<td><strong>${totalDenom > 0 ? fmtPct(totalJoin, totalDenom) : "—"}</strong></td></tr>`;
 
       html += `</tbody></table>`;
 
