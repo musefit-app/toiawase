@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌸 MUSE FIT 体験・売上・KPIダッシュボード</title>
+  <style>
+    :root {
+      --primary: #705e9e;
+      --primary-dark: #433867;
+      --primary-light: #8e7cc3;
+      --primary-bg: #f0edf6;
+      --primary-soft: #f5f2fa;
+      --dark: #343a40;
+      --success: #6aa84f;
+      --success-bg: #e8f5e9;
+      --warning: #e69138;
+      --warning-bg: #fff3e0;
+      --danger: #d9423e;
+      --danger-bg: #ffebee;
+      --bg: #f2f4f8;
+      --card-bg: #ffffff;
+      --border: #e6e9ef;
+      --text: #333333;
+      --muted: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 18px 16px 36px;
+      }
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(45, 35, 70, 0.09);
+        overflow: hidden;
+        min-height: auto;
+      }
+    }
+
+    /* Sticky Top Navbar (MUSE FIT Reference Design) */
+    .top-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #433867 0%, #705e9e 100%);
+      color: #ffffff;
+      padding: 12px 16px 11px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .nav-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo-tile {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge-admin {
+      background: #fff2cc;
+      color: #7f6000;
+      border: 1px solid #ffd966;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .config-trigger {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .config-trigger:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .config-trigger:active {
+      transform: translateY(1px);
+    }
+
+    .global-nav-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .global-nav-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-pill.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Main Content Container */
+    .main-body {
+      padding: 16px;
+      background: #f6f7fb;
+    }
+
+    @media (min-width: 768px) {
+      .main-body {
+        padding: 20px 24px 28px;
+      }
+    }
+
+    /* Sync Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-online {
+      background: #d9ead3;
+      color: #274e13;
+      border: 1px solid #6aa84f;
+    }
+
+    .status-snapshot {
+      background: #f0edf6;
+      color: #433867;
+      border: 1px solid #cbbce8;
+    }
+
+    .status-error {
+      background: #fce5cd;
+      color: #783f04;
+      border: 1px solid #e06666;
+    }
+
+    .status-meta {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* Cards & Sections */
+    .dash-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(45, 35, 70, 0.035);
+      scroll-margin-top: 118px;
+    }
+
+    .today-hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f7f4fc 100%);
+      border: 2px solid #dcd3ef;
+      box-shadow: 0 4px 14px rgba(112, 94, 158, 0.08);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e6e0f2;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-num-badge {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .section-subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Today's Trial Controls */
+    .today-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .date-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      border: 1px solid #d5cce6;
+      padding: 4px 6px;
+      border-radius: 10px;
+    }
+
+    .btn-mini {
+      border: 1px solid #dcd5ea;
+      background: #f7f5fb;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-mini:hover {
+      background: #eae4f5;
+      border-color: var(--primary-light);
+    }
+
+    .date-input {
+      border: 1px solid #d5cce6;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #faf9fc;
+      outline: none;
+    }
+
+    .date-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(142, 124, 195, 0.2);
+    }
+
+    .pill-switch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #ece8f4;
+      border: 1px solid #d5cce6;
+      border-radius: 20px;
+      padding: 3px;
+      flex-wrap: wrap;
+    }
+
+    .pill-switch-btn {
+      border: none;
+      background: transparent;
+      color: #554878;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill-switch-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(67, 56, 103, 0.25);
+    }
+
+    /* Store & Status Badges */
+    .store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .store-namiki {
+      background: #ede7f6;
+      color: #512da8;
+      border: 1px solid #d1c4e9;
+    }
+
+    .store-yokokawa {
+      background: #e3f2fd;
+      color: #1565c0;
+      border: 1px solid #bbdefb;
+    }
+
+    .store-leglab {
+      background: #e0f2f1;
+      color: #00695c;
+      border: 1px solid #b2dfdb;
+    }
+
+    .store-other {
+      background: #fff3e0;
+      color: #e65100;
+      border: 1px solid #ffe0b2;
+    }
+
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff8e1;
+      color: #7f6000;
+      border: 1px solid #ffe082;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .staff-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5f2fa;
+      color: #433867;
+      border: 1px solid #e1d8f0;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .res-join { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .res-nojoin { background: #eceff1; color: #455a64; border: 1px solid #cfd8dc; }
+    .res-cancel { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+    .res-hold { background: #fff3e0; color: #ef6c00; border: 1px solid #ffcc80; }
+    .res-untrial { background: #ede7f6; color: #5e35b1; border: 1px solid #c5cae9; }
+    .res-tbd { background: #e1f5fe; color: #0277bd; border: 1px solid #81d4fa; }
+
+    /* Empty Today Box + Upcoming Preview */
+    .empty-today-box {
+      background: #ffffff;
+      border: 1px dashed #cbbce8;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      color: #555;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .upcoming-subbox {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #e6e0f2;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .upcoming-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .upcoming-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+    }
+
+    .upcoming-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #faf9fc;
+      border: 1px solid #ece7f5;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+      font-size: 12px;
+    }
+
+    .upcoming-item:hover {
+      border-color: var(--primary-light);
+      background: #f2eef9;
+    }
+
+    /* Dark Dashboard Month Control Bar (Reference .dash-header-card) */
+    .dash-header-card {
+      background: #434343;
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .dash-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .dash-header-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-store-select {
+      background: #fff2cc;
+      color: #333333;
+      border: 1px solid #ffd966;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .month-pills-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .month-pill {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f1f1f1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 18px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .month-pill:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .month-pill.active {
+      background: #fff2cc;
+      color: #333333;
+      border-color: #ffd966;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Mini Summary Strip (Reference .summary-strip) */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .summary-mini-card {
+      background: #ffffff;
+      border: 1px solid #e6e8f0;
+      border-radius: 11px;
+      padding: 12px 12px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.025);
+    }
+
+    .summary-mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #666666;
+      margin-bottom: 4px;
+    }
+
+    .summary-mini-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-mini-sub {
+      font-size: 11px;
+      color: #777777;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Tables (Reference .detail-table & .data-table & .total-row) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e5e1f0;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix-table th {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      padding: 10px 12px;
+      border-bottom: 2px solid #dcd3ef;
+      border-right: 1px solid #ebe6f5;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .matrix-table th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--primary-soft);
+    }
+
+    .matrix-table th.sub-th {
+      background: #faf8fd;
+      font-size: 11.5px;
+      padding: 6px 10px;
+      color: #5c4b85;
+      border-bottom: 2px solid #dcd3ef;
+    }
+
+    .matrix-table th.total-col-th {
+      background: #f2ecf9;
+      color: #3a2d5c;
+    }
+
+    .matrix-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #efefef;
+      border-right: 1px solid #f3f3f3;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .matrix-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: #333333;
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      z-index: 1;
+      border-right: 1px solid #e5e1f0;
+    }
+
+    .matrix-table tr:hover td {
+      background: #faf8fd;
+    }
+
+    .matrix-table tr:hover td:first-child {
+      background: #f5f2fa;
+    }
+
+    .matrix-table td.total-col {
+      background: #fcfafe;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .matrix-table tr.total-row td {
+      background: #fff9f9;
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 13.5px;
+      border-top: 2px solid #f1d0d0;
+    }
+
+    .matrix-table tr.total-row td:first-child {
+      background: #fff9f9;
+      color: var(--danger);
+    }
+
+    .matrix-table tr.rate-ref-row td {
+      background: #f8f9fb;
+      color: #555555;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .matrix-table tr.rate-ref-row td:first-child {
+      background: #f8f9fb;
+      color: #555555;
+    }
+
+    .clickable-cell {
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .clickable-cell:hover {
+      background: #ede7f6 !important;
+      color: #433867 !important;
+      text-decoration: underline;
+    }
+
+    .zero-val {
+      color: #bbbbbb;
+      font-weight: 400;
+    }
+
+    /* Stacked Visual Bar inside Card 1 */
+    .store-bars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .store-bar-card {
+      background: #faf9fc;
+      border: 1px solid #ebe6f4;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .store-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .stacked-track {
+      height: 10px;
+      border-radius: 6px;
+      background: #e9ecef;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .stacked-seg {
+      height: 100%;
+    }
+
+    .store-bar-legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    /* KPI Section Cards & Subtext */
+    .kpi-highlight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .kpi-highlight-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      background: #f8f9fa;
+      border: 1px solid #e6e9ef;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .kpi-box.kpi-warn {
+      border-left-color: var(--warning);
+    }
+
+    .kpi-box.kpi-danger {
+      border-left-color: var(--danger);
+    }
+
+    .kpi-box.kpi-success {
+      border-left-color: var(--success);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #555555;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-formula-note {
+      font-size: 11px;
+      color: #777777;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .cell-main-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #2c2541;
+    }
+
+    .cell-sub-val {
+      display: block;
+      font-size: 10.5px;
+      color: #777777;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .ref-prev-chip {
+      display: inline-block;
+      background: #fff8e1;
+      color: #7f6000;
+      border: 1px solid #ffe082;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Collapsible Detail Panel */
+    .detail-toggle-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline-purple {
+      border: 1px solid #cbbce8;
+      background: #faf8fd;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-outline-purple:hover {
+      background: #efeaf8;
+    }
+
+    .enrolled-detail-wrap {
+      margin-top: 10px;
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid #e5e1f0;
+      border-radius: 9px;
+    }
+
+    /* Trend Mini Chart Grid */
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .trend-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trend-card {
+      background: #faf9fc;
+      border: 1px solid #e6e0f2;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .trend-card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bar-chart-cols {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 112px;
+      padding-top: 18px;
+      border-bottom: 1px solid #ddd6eb;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .bar-col-val {
+      font-size: 10px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+
+    .bar-col-fill {
+      width: 68%;
+      min-height: 4px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #8e7cc3 0%, #705e9e 100%);
+      transition: height 0.25s ease;
+    }
+
+    .bar-col.active-month .bar-col-fill {
+      background: linear-gradient(180deg, #e69138 0%, #d96b27 100%);
+    }
+
+    .bar-labels-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 5px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #666;
+    }
+
+    /* Modals (Settings & Drill-down) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 26, 53, 0.58);
+      z-index: 250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 960px;
+      max-height: 88vh;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      background: linear-gradient(135deg, #433867 0%, #705e9e 100%);
+      color: #ffffff;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #433867;
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccd2db;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(142, 124, 195, 0.2);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Toast Notification */
+    #toastNotification {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #343a40;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 400;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toastNotification.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footnote-box {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #666666;
+      background: #f8f7fc;
+      border-radius: 8px;
+      padding: 8px 12px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header (MUSE FIT Integrated Suite Style) -->
+    <header class="top-navbar">
+      <div class="nav-header-row">
+        <div class="brand-wrap">
+          <div class="brand-logo-tile">🌸</div>
+          <div>
+            <div class="brand-title">MUSE FIT 体験・売上・KPIダッシュボード</div>
+            <div class="brand-subtitle">問合せ集計表 ＆ 重要指標DB 連動ビュー</div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <span class="role-badge-admin">👑 経営・店舗ダッシュボード</span>
+          <button type="button" class="config-trigger" id="btnSyncNow" title="スプレッドシートの最新データを取得">
+            🔄 最新同期
+          </button>
+          <button type="button" class="config-trigger" id="btnOpenConfig">
+            ⚙️ 連携設定
+          </button>
+          <a class="config-trigger" href="https://docs.google.com/spreadsheets/d/1BQmJwWcGJ7LlDC8L7Fvi7wQIvEvCldRBWICf8CDRGfs/edit?gid=1471951361#gid=1471951361" target="_blank" rel="noopener noreferrer">
+            📗 問合せ表 ↗
+          </a>
+        </div>
+      </div>
+
+      <nav class="global-nav-pills" aria-label="セクション移動">
+        <button type="button" class="nav-pill active" data-jump="sec-today">📅 本日の体験</button>
+        <button type="button" class="nav-pill" data-jump="sec-trial-matrix">① 体験月別人数</button>
+        <button type="button" class="nav-pill" data-jump="sec-sales-matrix">② 新規入会売上明細</button>
+        <button type="button" class="nav-pill" data-jump="sec-kpi">③ 重要KPI (店舗別・計)</button>
+      </nav>
+    </header>
+
+    <main class="main-body">
+      <!-- Sync Status Banner -->
+      <div id="syncStatusBar" class="status-bar status-snapshot">
+        <span id="syncStatusText">🟢 スプレッドシート実データ読込済</span>
+        <span id="syncStatusMeta" class="status-meta"></span>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- 0. 最初に表示：本日の体験（店舗・お客様名・体験開始時間・担当者） -->
+      <!-- ========================================================= -->
+      <section id="sec-today" class="dash-card today-hero-card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-num-badge" style="background:#5e35b1;">TODAY</span>
+            <h2 class="section-title" id="todaySectionHeading">📅 本日の体験スケジュール</h2>
+            <span class="section-subtitle" id="todayCountBadge"></span>
+          </div>
+          <div>
+            <select id="todayStoreFilter" class="date-input" aria-label="本日の体験 店舗絞込">
+              <option value="ALL">全店舗表示</option>
+              <option value="Leg Lab.28">Leg Lab.28</option>
+              <option value="横川店">横川店</option>
+              <option value="並木店">並木店</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="today-controls-bar">
+          <div class="date-nav-group">
+            <button type="button" class="btn-mini" id="btnPrevDay">◀ 前日</button>
+            <input type="date" id="todayDatePicker" class="date-input" aria-label="体験日選択" />
+            <button type="button" class="btn-mini" id="btnNextDay">翌日 ▶</button>
+            <button type="button" class="btn-mini" id="btnResetToday">今日</button>
+          </div>
+
+          <div class="pill-switch-group" id="todayRangePills">
+            <button type="button" class="pill-switch-btn active" data-range="day">指定日</button>
+            <button type="button" class="pill-switch-btn" data-range="tomorrow">明日</button>
+            <button type="button" class="pill-switch-btn" data-range="week">今後7日間</button>
+            <button type="button" class="pill-switch-btn" data-range="month">当月すべて</button>
+          </div>
+        </div>
+
+        <div id="todayScheduleContainer"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 月次集計 対象月セレクター ＆ サマリーストリップ             -->
+      <!-- ========================================================= -->
+      <div class="dash-header-card">
+        <div class="dash-header-top">
+          <h3>📊 月次実績・KPI集計コントロール</h3>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:700; opacity:0.9;">対象月選択:</span>
+            <select id="monthSelectDropdown" class="dash-store-select" aria-label="対象月を選択"></select>
+          </div>
+        </div>
+        <div class="month-pills-bar" id="monthPillsBar"></div>
+      </div>
+
+      <div class="summary-strip" id="monthlySummaryStrip"></div>
+
+      <!-- ========================================================= -->
+      <!-- ① 体験月別人数（縦軸：結果 × 横軸：店舗 × 値：数）         -->
+      <!-- ========================================================= -->
+      <section id="sec-trial-matrix" class="dash-card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-num-badge">①</span>
+            <h2 class="section-title">体験月別人数（結果 × 店舗）</h2>
+            <span class="section-subtitle" id="trialMatrixPeriodLabel"></span>
+          </div>
+          <span class="section-subtitle">💡 数字をクリックすると該当顧客リストを表示</span>
+        </div>
+
+        <div class="table-wrap" id="trialMatrixWrap"></div>
+        <div class="store-bars-grid" id="trialStoreBars"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ② 新規入会者別売上明細（縦軸：コース分類 × 横軸：店舗）     -->
+      <!-- ========================================================= -->
+      <section id="sec-sales-matrix" class="dash-card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-num-badge">②</span>
+            <h2 class="section-title">新規入会者別売上明細（コース分類 × 店舗）</h2>
+            <span class="section-subtitle" id="salesMatrixPeriodLabel"></span>
+          </div>
+          <span class="section-subtitle">対象：結果が「入会」のお客様（金額・件数）</span>
+        </div>
+
+        <div class="table-wrap" id="salesMatrixWrap"></div>
+
+        <div class="detail-toggle-bar">
+          <button type="button" class="btn-outline-purple" id="btnToggleJoinList">
+            📋 当月の新規入会者 個別明細を表示 (<span id="joinListCount">0</span>名) ▼
+          </button>
+          <span class="section-subtitle" id="salesCategoryNote"></span>
+        </div>
+        <div id="joinDetailListWrap" class="enrolled-detail-wrap" style="display:none;"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ③ KPI（新規問合せキャンセル率・既存客単価・退会率）         -->
+      <!-- ========================================================= -->
+      <section id="sec-kpi" class="dash-card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-num-badge">③</span>
+            <h2 class="section-title">重要KPI（店舗別・合計）</h2>
+            <span class="section-subtitle" id="kpiPeriodLabel"></span>
+          </div>
+          <div class="pill-switch-group" id="cancelBasisPills" title="新規問合せキャンセル率の集計基準月">
+            <button type="button" class="pill-switch-btn active" data-basis="trialMonth">キャンセル率: 体験月基準</button>
+            <button type="button" class="pill-switch-btn" data-basis="inquiryMonth">問合せ月基準</button>
+          </div>
+        </div>
+
+        <!-- 3 KPI Total Cards -->
+        <div class="kpi-highlight-grid" id="kpiHighlightCards"></div>
+
+        <!-- Store x Total KPI Matrix -->
+        <div class="table-wrap" id="kpiMatrixWrap"></div>
+
+        <div class="footnote-box" id="kpiFootnoteBox"></div>
+
+        <!-- 6-Month Trend Mini Charts -->
+        <div class="trend-grid" id="kpiTrendGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal 1: Drill-down Customer List                         -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="drillModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="drillModalTitle">顧客明細</span>
+        <button type="button" class="modal-close" id="btnCloseDrill" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body" id="drillModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal 2: GAS Spreadsheet Live Sync Settings               -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-card" style="max-width:580px;">
+      <div class="modal-head">
+        <span>⚙️ スプレッドシート リアルタイム連携設定</span>
+        <button type="button" class="modal-close" id="btnCloseConfig" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; line-height:1.6; color:#444;">
+          同梱の <code>gas/Code.gs</code> を Google Apps Script としてウェブアプリ公開し、発行された URL を下に設定すると、ページを開いた際や「🔄 最新同期」押下時にスプレッドシートから最新データを自動取得します。
+        </p>
+        <div style="margin-bottom:14px;">
+          <label class="form-label" for="gasUrlInput">Google Apps Script ウェブアプリURL (<code>.../exec</code>)</label>
+          <input type="url" id="gasUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn-mini" id="btnClearGasUrl">初期内蔵データに戻す</button>
+          <button type="button" class="btn-primary" id="btnSaveGasUrl">💾 保存して同期テスト</button>
+        </div>
+        <div class="footnote-box" style="margin-top:14px;">
+          <strong>連動対象スプレッドシート：</strong><br />
+          ・問合せ集計表：<code>【最新】MUSE FIT問合せ集計表202606～</code>（シート：<code>202209月～</code>）<br />
+          ・重要指標DB：<code>MUSE FIT重要指標DB2026_ver001</code>（シート：<code>データテーブル</code>）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastNotification"></div>
+
+  <script>
+    // Default GAS Web App URL (optional: set here before pushing to GitHub Pages so all devices sync automatically)
+    const DEFAULT_GAS_URL = "";
+    const STORAGE_KEY_GAS_URL = "musefit_inquiry_dash_gas_url_v1";
+
+    // Embedded real snapshot from spreadsheets
+    const INITIAL_DATA = {"syncedAt":"2026-12-05 10:05","sourceInquiryId":"1BQmJwWcGJ7LlDC8L7Fvi7wQIvEvCldRBWICf8CDRGfs","sourceKpiId":"1wQMCnU7I4oOoQBV2gS9mGlIoL9NnsydhsWpp8vbi1aE","inquiries":[{"no":"24","name":"堀江 紗良","kana":"ﾎﾘｴｻﾗ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-21","joinDate":"","trialDate":"2026-09-12","trialTime":"11:00","store":"横川店","staff":"mai","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":250000,"note":""},{"no":"1205","name":"楠本菜帆","kana":"ｸｽﾓﾄﾅﾎ","age":"30-34","trialMonth":"2025/04","inquiryMonth":"2025/04","inquiryDate":"2025-04-03","joinDate":"","trialDate":"","trialTime":"","store":"","staff":"","result":"未入会","course":"","courseCategory":"","channel":"","applyType":"","amount":0,"note":""},{"no":"1566","name":"門田舞子","kana":"ｶﾄﾞﾀﾏｲｺ","age":"40-","trialMonth":"2026/04","inquiryMonth":"2026/04","inquiryDate":"2026-04-22","joinDate":"2026-08-31","trialDate":"2026-04-30","trialTime":"11:00","store":"MOB LAB","staff":"Satoe","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"4月体験　8月入会予定"},{"no":"1583","name":"板倉久美子","kana":"ｲﾀｸﾗｸﾐｺ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-09","joinDate":"","trialDate":"2026-06-10","trialTime":"11:00","store":"横川店","staff":"mai","result":"未入会","course":"","courseCategory":"","channel":"リスティング広告","applyType":"体験","amount":0,"note":"予約日程が合わず別日案内で返信なし/既読/TEL不在/オンライン予約の依頼がありURLを再送　西区にお住まい。月額コース希望。通えるか検討し、未入会です。"},{"no":"1587","name":"鈴木姫衣","kana":"ｽｽﾞｷﾒｲ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-11","joinDate":"","trialDate":"2026-06-02","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"公式insta","applyType":"体験","amount":56000,"note":""},{"no":"1597","name":"北里 知優","kana":"ｷﾀｻﾄﾁﾋﾄ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-19","joinDate":"","trialDate":"2026-06-07","trialTime":"11:00","store":"横川店","staff":"ami","result":"入会","course":"552+4","courseCategory":"月会費","channel":"Googleマップ","applyType":"体験","amount":26000,"note":"メール既読ならず/TEL不在"},{"no":"1601","name":"永易沙織","kana":"ﾅｶﾞｲｻｵﾘ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-22","joinDate":"","trialDate":"2026-06-17","trialTime":"11:00","store":"並木店","staff":"Yone","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1603","name":"法西 美果","kana":"ﾎｳｻｲﾐｶ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-24","joinDate":"","trialDate":"2026-06-12","trialTime":"15:00","store":"並木店","staff":"Serika","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"メール既読あり/TEL不在"},{"no":"1606","name":"秋本結菜","kana":"ｱｷﾓﾄﾕｲﾅ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-31","joinDate":"","trialDate":"2026-06-16","trialTime":"15:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":78400,"note":"脚痩せ体験希望　合同回数券"},{"no":"1607","name":"久保恵美","kana":"ｸﾎﾞﾒｸﾞﾐ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-30","joinDate":"","trialDate":"2026-06-05","trialTime":"13:00","store":"横川店","staff":"ami","result":"入会","course":"553+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":32400,"note":"SMS済 お子さんと旦那様と相談して検討(6/11まで)←入会"},{"no":"1608","name":"岩原かんな","kana":"ｲﾜﾊﾗｶﾝﾅ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-30","joinDate":"","trialDate":"2026-06-01","trialTime":"11:00","store":"並木店","staff":"Serika","result":"入会","course":"コース","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":264000,"note":"SMS済、6/9入金予定"},{"no":"1609","name":"松永花梨","kana":"ﾏﾂﾅｶﾞｶﾘﾝ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-31","joinDate":"","trialDate":"2026-06-05","trialTime":"16:00","store":"横川店","staff":"Rio","result":"入会","course":"コース","courseCategory":"コース","channel":"看板","applyType":"体験","amount":250000,"note":"３か月集中コース"},{"no":"1610","name":"藤本 優衣","kana":"ﾌｼﾞﾓﾄﾕｲ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-31","joinDate":"","trialDate":"2026-06-08","trialTime":"12:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":0,"note":"1か月フード"},{"no":"1611","name":"小野倫枝","kana":"ｵﾉﾖｼｴ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/05","inquiryDate":"2026-05-31","joinDate":"","trialDate":"2026-06-03","trialTime":"16:00","store":"横川店","staff":"ami","result":"入会","course":"554+4","courseCategory":"月会費","channel":"紹介","applyType":"体験","amount":29091,"note":"並木：柴田さやか様ご紹介"},{"no":"1612","name":"淺野陽子","kana":"ｱｻﾉﾖｳｺ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-02","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"優先予約メール済"},{"no":"1613","name":"玉田智菜","kana":"ﾀﾏﾀﾞﾁﾅ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-03","joinDate":"","trialDate":"2026-07-01","trialTime":"13:00","store":"並木店","staff":"Serika","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":16000,"note":"SMS済/体験が希望日で取れない為/優先予約メール済　初回トレーイング日程調整中"},{"no":"1614","name":"里春奈","kana":"ｻﾄ ﾊﾙﾅ","age":"","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-04","joinDate":"","trialDate":"2026-06-11","trialTime":"16:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":""},{"no":"1615","name":"濵村美莉","kana":"ﾊﾏﾑﾗﾐﾚｲ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-03","joinDate":"","trialDate":"2026-06-06","trialTime":"13:00","store":"並木店","staff":"Serika","result":"入会","course":"554+4","courseCategory":"月会費","channel":"過去客","applyType":"体験","amount":59500,"note":""},{"no":"1616","name":"隅田麻衣","kana":"ｽﾐﾀﾞﾏｲ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-06","joinDate":"","trialDate":"2026-06-10","trialTime":"11:00","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/優先予約メール済"},{"no":"1617","name":"東 幸穂","kana":"ｱｽﾞﾏﾕｷﾎ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-07","joinDate":"","trialDate":"2026-06-15","trialTime":"11:00","store":"並木店","staff":"mai","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":25000,"note":"SMS済/里様とブッキング＆OKメールがなかったため自動キャンセル/6/14再予約 フード一ヶ月"},{"no":"1618","name":"津村 綾","kana":"ﾂﾑﾗｱﾔ","age":"50-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-08","joinDate":"","trialDate":"2026-06-20","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":322500,"note":"もとCHANGE顧客　ラストダイエットライト"},{"no":"1619","name":"中野未来","kana":"ﾅｶﾉﾐｸ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-07","joinDate":"","trialDate":"2026-06-17","trialTime":"16:30","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":0,"note":"2か月right（4分割中一回目決済、残り7月に３分割で決済）"},{"no":"1620","name":"久保田理紅","kana":"ｸﾎﾞﾀﾘｸ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-08","joinDate":"","trialDate":"2026-06-29","trialTime":"13:00","store":"Leg Lab.28","staff":"Ami","result":"入会","course":"100/5回","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":102500,"note":""},{"no":"1621","name":"岡本こころ","kana":"ｵｶﾓﾄｺｺﾛ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-09","joinDate":"","trialDate":"2026-06-13","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":129920,"note":"2か月right+レッグラボ50分5回券"},{"no":"1623","name":"茂木千晶","kana":"ｼｹﾞｷﾁｱｷ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-10","joinDate":"","trialDate":"2026-06-21","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":158400,"note":"合同回数券10*10"},{"no":"1624","name":"向井七海","kana":"ﾑｶｲﾅﾅﾐ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-12","joinDate":"","trialDate":"2026-06-14","trialTime":"11:00","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済 当日来店なし"},{"no":"1625","name":"丸山実紗","kana":"ﾏﾙﾔﾏﾐｻ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-12","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/返信なし/優先予約メール済"},{"no":"1626","name":"桑山梨奈","kana":"ｸﾜﾔﾏﾘﾅ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-16","joinDate":"","trialDate":"2026-06-22","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"回数券10","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":169000,"note":"既読あり/返信なし/TELで確定"},{"no":"1627","name":"稲村華乃","kana":"ｲﾅﾑﾗｶﾉ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-16","joinDate":"","trialDate":"2026-06-28","trialTime":"14:00","store":"横川店","staff":"Rio","result":"入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1628","name":"茶谷典子","kana":"ﾁｬﾀﾆﾉﾘｺ","age":"40-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-16","joinDate":"","trialDate":"2026-06-24","trialTime":"11:00","store":"並木店","staff":"Serika","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":17600,"note":"SMS済/既読あり/返信なし/TEL不在　7月からスタートアプリエラーで月額登録できず6/24入会金のみお支払7/7月会費店頭払い"},{"no":"1629","name":"掛江日菜","kana":"ｶｹｴﾋﾅ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-16","joinDate":"","trialDate":"2026-06-30","trialTime":"18:00","store":"並木店","staff":"Yone","result":"入会","course":"","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":"別日案内すみ/既読あり/返信なし/TEL不在"},{"no":"1630","name":"相川鈴奈","kana":"ｱｲｶﾜﾘﾅ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-17","joinDate":"","trialDate":"2026-07-05","trialTime":"16:00","store":"横川店","staff":"ami","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":157027,"note":"既読あり/返信なし/TELで確定/7月13日支払予定"},{"no":"1631","name":"岡崎莉帆菜","kana":"ｵｶｻﾞｷﾘﾎﾅ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-18","joinDate":"","trialDate":"2026-06-24","trialTime":"16:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":28600,"note":"SMS済/TEL不在　S2+4入会金"},{"no":"1632","name":"榎 和奏","kana":"ｴﾉｷ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-18","joinDate":"","trialDate":"2026-07-05","trialTime":"09:00","store":"横川店","staff":"mai","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":88400,"note":""},{"no":"1633","name":"高本由紀子","kana":"ﾀｶﾓﾄﾕｷｺ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-18","joinDate":"","trialDate":"2026-07-20","trialTime":"12:00","store":"Leg Lab.28","staff":"Ami","result":"入会","course":"75/5回","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":79500,"note":""},{"no":"1634","name":"神原 奈都世","kana":"","age":"40-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-20","joinDate":"","trialDate":"2026-06-27","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券20","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":158400,"note":"合同20回券"},{"no":"1635","name":"川口菫","kana":"ｶﾜｸﾞﾁ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-20","joinDate":"","trialDate":"2026-07-19","trialTime":"14:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":16000,"note":""},{"no":"1636","name":"城田梓","kana":"ｼﾛﾀｱｽﾞｻ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-21","joinDate":"","trialDate":"2026-06-27","trialTime":"09:00","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/TEL不在/仕事都合でキャンセルメールあり"},{"no":"1637","name":"小寺博美","kana":"ｺﾃﾞﾗﾋﾛﾐ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-20","joinDate":"","trialDate":"2026-07-01","trialTime":"13:00","store":"Leg Lab.28","staff":"Ami","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":147500,"note":""},{"no":"1638","name":"五島仁美","kana":"ｺﾞﾄｳﾋﾄﾐ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-24","joinDate":"","trialDate":"2026-07-03","trialTime":"13:30","store":"横川店","staff":"ami","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/返信なし/TEL不在/時間変更のメールあり　エステ、メンテナンス希望→レッグ体験予定日程未定"},{"no":"1639","name":"栗栖郁子","kana":"ｸﾘｽｲｸｺ","age":"","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-23","joinDate":"","trialDate":"2026-07-17","trialTime":"18:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"リスティング広告","applyType":"体験","amount":90727,"note":"既読あり/予定合わず返信なし"},{"no":"1640","name":"ゆうか","kana":"","age":"","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-03","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"リスティング広告","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし"},{"no":"1641","name":"前崎 未羽","kana":"","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-24","joinDate":"","trialDate":"2026-06-29","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":173363,"note":""},{"no":"1642","name":"松崎桃子","kana":"ﾏﾂｻﾞｷﾓﾓｺ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-25","joinDate":"","trialDate":"2026-07-18","trialTime":"18:00","store":"並木店","staff":"Yone","result":"入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":43200,"note":""},{"no":"1643","name":"佐原ひかり","kana":"ｱﾀｵｳﾋｶﾘ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-25","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし/TEL不在"},{"no":"1644","name":"前田愛理","kana":"ﾏｴﾀﾞｱｲﾘ","age":"30-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-26","joinDate":"","trialDate":"2026-06-30","trialTime":"15:00","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"仕事の都合でキャンセル"},{"no":"1645","name":"平畑恵美","kana":"ﾋﾗﾊﾀｴﾐ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-27","joinDate":"","trialDate":"2026-07-08","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":10000,"note":"既読あり/返信なし/TEL不在/TELで確定/18日入金予定"},{"no":"1646","name":"隅田小遥","kana":"ｽﾐﾀﾞｺﾊﾙ","age":"20-","trialMonth":"2026/06","inquiryMonth":"2026/06","inquiryDate":"2026-06-28","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし/TEL不在"},{"no":"1647","name":"佐伯莉菜","kana":"ｻｴｷﾘﾅ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-01","joinDate":"","trialDate":"2026-07-11","trialTime":"10:00","store":"並木店","staff":"Serika","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":17600,"note":"既読あり/返信なし　7月分担当払い済み"},{"no":"1648","name":"玉井早智子","kana":"ﾀﾏｲｻﾁｺ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-01","joinDate":"","trialDate":"2026-07-07","trialTime":"15:00","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/TELで確定/予算的に今ではないと思ったとのことでキャンセル"},{"no":"1649","name":"平藪 芽唯","kana":"","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-02","joinDate":"","trialDate":"2026-07-10","trialTime":"18:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1650","name":"能勢芽衣","kana":"ﾉｾﾒｲ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-02","joinDate":"","trialDate":"2026-07-04","trialTime":"15:00","store":"横川店","staff":"mai","result":"入会","course":"556+4","courseCategory":"月会費","channel":"リスティング広告","applyType":"体験","amount":42545,"note":""},{"no":"1651","name":"馬場由樹子","kana":"ﾊﾞﾊﾞﾕｷｺ","age":"40-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-01","joinDate":"","trialDate":"2026-07-22","trialTime":"12:00","store":"並木店","staff":"Yone","result":"未入会","course":"","courseCategory":"","channel":"過去客","applyType":"体験","amount":0,"note":"SMS済　9月以降月額が回数券で入会予定　8/20までに返信予定"},{"no":"1652","name":"松本弥奈","kana":"ﾏﾂﾓﾄﾐﾅ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-03","joinDate":"","trialDate":"2026-07-04","trialTime":"10:00","store":"横川店","staff":"mai","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1653","name":"大越 蘭樹","kana":"ｵｵｺｼ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-04","joinDate":"","trialDate":"2026-07-26","trialTime":"13:00","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/返信なし/SMS済"},{"no":"1654","name":"岡野愛梨","kana":"ｵｶﾉｱｲﾘ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-04","joinDate":"","trialDate":"2026-07-07","trialTime":"18:00","store":"並木店","staff":"Kana","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"用事が入りキャンセル/優先予約メール済"},{"no":"1655","name":"牧瀬 樹里","kana":"ﾏｷｾｼﾞｭﾘ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-04","joinDate":"","trialDate":"2026-07-11","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":163363,"note":""},{"no":"1656","name":"槙原亜姫","kana":"ﾏｷﾊﾗｱｷ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-05","joinDate":"","trialDate":"2026-07-13","trialTime":"13:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":41000,"note":""},{"no":"1657","name":"中村理恵","kana":"ﾅｶﾑﾗﾘｴ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-06","joinDate":"","trialDate":"2026-07-21","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":28600,"note":""},{"no":"1658","name":"藤田茉優","kana":"ﾌｼﾞﾀﾏﾕ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-06","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL不在/既読あり/予定合わず返信なし/優先予約メール済"},{"no":"1659","name":"田中瑞季","kana":"ﾀﾅｶﾐｽﾞｷ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-22","joinDate":"","trialDate":"2026-07-07","trialTime":"","store":"Leg Lab.28","staff":"","result":"入会","course":"その他","courseCategory":"回数券","channel":"系列店舗紹介","applyType":"体験","amount":21000,"note":"MUSE顧客（ライトコース）ナイトキャンペーン50×3購入"},{"no":"1660","name":"松岡怜奈","kana":"ﾏﾂｵｶﾚﾅ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-07","joinDate":"","trialDate":"2026-07-09","trialTime":"11:00","store":"並木店","staff":"Yone","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"DAY8検討"},{"no":"1661","name":"和木田舞","kana":"ﾜｷﾀﾏｲ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-08","joinDate":"","trialDate":"2026-07-10","trialTime":"13:00","store":"横川店","staff":"Rio","result":"入会","course":"ラストダイエット","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":417363,"note":""},{"no":"1662","name":"原愛麗","kana":"ﾊﾗ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-08","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし/優先予約メール済"},{"no":"1663","name":"松本梨乃","kana":"ｱﾂﾓﾄﾘﾉ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-08","joinDate":"2026-08-31","trialDate":"2026-07-17","trialTime":"16:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"８月末まで保留"},{"no":"1664","name":"山本遥","kana":"ﾔﾏﾓﾄﾊﾙｶ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-09","joinDate":"","trialDate":"2026-08-08","trialTime":"13:00","store":"並木店","staff":"Kana","result":"入会","course":"552+2","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":"既読あり/返信なし"},{"no":"1665","name":"柏原智菜","kana":"ｶｼﾜﾊﾞﾗﾄﾓﾅ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-08","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"メールでやり取りあり/返信なし/優先予約メール済"},{"no":"1666","name":"坂根夏希","kana":"ｻｶﾈﾅﾂｷ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-09","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"何度も予約変更している方"},{"no":"1667","name":"松長 さおり","kana":"ﾏﾂﾅｶﾞｻｵﾘ","age":"40-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-10","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/既読あり/返信なし/TEL不在"},{"no":"1668","name":"能登谷 恵","kana":"ﾉﾄﾔﾒｸﾞﾐ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-10","joinDate":"2026-08-31","trialDate":"2026-08-05","trialTime":"10:00","store":"並木店","staff":"Serika","result":"未入会","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":"メールでやり取りあり。８月で検討/8/1日キャンセルメールあり　8/8連絡済みまだ検討8/31再度連絡"},{"no":"1669","name":"金子成美","kana":"ｶﾈｺﾅﾙﾐ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-10","joinDate":"2026-08-31","trialDate":"2026-08-01","trialTime":"11:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"Googleマップ","applyType":"体験","amount":0,"note":"SMS済"},{"no":"1671","name":"森田美穂","kana":"ﾓﾘﾀﾐﾎ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-11","joinDate":"","trialDate":"2026-07-20","trialTime":"14:00","store":"並木店","staff":"Kana","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"体験2回目"},{"no":"1672","name":"田代由希","kana":"ﾀｼﾛﾕｷ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-12","joinDate":"","trialDate":"2026-07-18","trialTime":"11:00","store":"Leg Lab.28","staff":"Izumi","result":"入会","course":"","courseCategory":"","channel":"既存会員","applyType":"体験","amount":0,"note":"既存客"},{"no":"1673","name":"河野二葉","kana":"ｺｳﾉﾌﾀﾊﾞ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-12","joinDate":"","trialDate":"2026-07-14","trialTime":"15:00","store":"並木店","staff":"Serika","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":99800,"note":"7/14入金済み"},{"no":"1674","name":"佐藤眞帆","kana":"ｻﾄｳﾏﾎ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-13","joinDate":"","trialDate":"2026-07-20","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"","channel":"HP","applyType":"体験","amount":99800,"note":"2ヶ月ライト"},{"no":"1675","name":"松崎かな","kana":"ﾏﾂｻﾞｷｶﾅ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-13","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"Rio","result":"未体験","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL不在/既読あり/電話で確定"},{"no":"1676","name":"浅尾華加","kana":"ｱｻｵﾊﾅｶ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-07","joinDate":"","trialDate":"2026-07-03","trialTime":"12:00","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"系列店舗紹介","applyType":"体験","amount":0,"note":""},{"no":"1677","name":"五島仁美","kana":"ｺﾞﾄｳﾋﾄﾐ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-03","joinDate":"","trialDate":"2026-07-17","trialTime":"11:00","store":"Leg Lab.28","staff":"Ami","result":"未入会","course":"","courseCategory":"","channel":"系列店舗紹介","applyType":"体験","amount":0,"note":"MUSE横川体験後Leg Lab.28体験希望"},{"no":"1678","name":"山田あかり","kana":"ﾔﾏﾀﾞｱｶﾘ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/06","inquiryDate":"2026-06-29","joinDate":"","trialDate":"2026-07-23","trialTime":"14:00","store":"Leg Lab.28","staff":"Ami","result":"キャンセル","course":"","courseCategory":"","channel":"系列店舗紹介","applyType":"体験","amount":0,"note":""},{"no":"1679","name":"塩見理紗","kana":"ｼｵﾐﾘｻ","age":"","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-06","joinDate":"","trialDate":"2026-07-31","trialTime":"19:00","store":"Leg Lab.28","staff":"Izumi","result":"キャンセル","course":"","courseCategory":"","channel":"系列店舗紹介","applyType":"体験","amount":0,"note":""},{"no":"1681","name":"青野恵","kana":"ｱｵﾉﾒｸﾞﾐ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-17","joinDate":"","trialDate":"2026-08-01","trialTime":"09:00","store":"横川店","staff":"mai","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/既読なし/返信なし/TEL不在"},{"no":"1682","name":"北野麻紀子","kana":"ｷﾀﾉﾏｷｺ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-14","joinDate":"","trialDate":"2026-08-03","trialTime":"12:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":""},{"no":"1683","name":"藤田明子","kana":"ﾌｼﾞﾀｱｷｺ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-20","joinDate":"","trialDate":"2026-08-08","trialTime":"12:00","store":"並木店","staff":"Serika","result":"未入会","course":"","courseCategory":"","channel":"公式insta","applyType":"体験","amount":0,"note":"既読あり/返信なし/TEL不在"},{"no":"1684","name":"田代寿美恵","kana":"ﾀｼﾛｷﾐｴ","age":"40-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-20","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"mai","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1685","name":"長谷川愛","kana":"ｱｾｶﾞﾜｱｲ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-21","joinDate":"","trialDate":"2026-07-29","trialTime":"16:00","store":"横川店","staff":"mai","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":245000,"note":"既読あり/返信なし"},{"no":"1686","name":"上塚美琴","kana":"ｳｴﾂｶﾐｺﾄ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-21","joinDate":"","trialDate":"2026-07-25","trialTime":"10:00","store":"横川店","staff":"Rio","result":"入会","course":"コース","courseCategory":"回数券","channel":"看板","applyType":"体験","amount":199545,"note":"SMS済"},{"no":"1688","name":"原藤陽子","kana":"ﾊﾗﾌｼﾞﾖｳｺ","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-23","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"仕事が入った為"},{"no":"1689","name":"西村雅","kana":"ﾆｼﾑﾗﾐﾔﾋﾞ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-24","joinDate":"","trialDate":"2026-08-05","trialTime":"13:00","store":"横川店","staff":"mai","result":"入会","course":"回数券8","courseCategory":"回数券","channel":"検索","applyType":"体験","amount":73636,"note":""},{"no":"1690","name":"内田愛","kana":"ｳﾁﾀﾞｱｲ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-24","joinDate":"2026-09-15","trialDate":"2026-08-07","trialTime":"14:00","store":"並木店","staff":"Yone","result":"入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":78400,"note":"TEL不在/既読あり/予定合わず返信なし　月額と回数券で検討　馬場さん紹介（8/20までに連絡）"},{"no":"1691","name":"辻岡綾菜","kana":"ﾂｼﾞｵｶｱﾔﾅ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-26","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL不在/既読あり/予定合わず返信なし"},{"no":"1692","name":"大木七海","kana":"ｵｵｷﾅﾅﾐ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-26","joinDate":"","trialDate":"2026-08-08","trialTime":"15:00","store":"横川店","staff":"Rio","result":"入会","course":"551+2","courseCategory":"月会費","channel":"公式insta","applyType":"体験","amount":20000,"note":"返信待ち/電話で確定"},{"no":"1693","name":"高橋愛","kana":"","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-27","joinDate":"2026-08-06","trialDate":"2026-07-31","trialTime":"16:30","store":"横川店","staff":"Rio","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":73636,"note":""},{"no":"1694","name":"土方麻美","kana":"ﾋｼﾞｶﾀｱｻﾐ","age":"30-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-28","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし"},{"no":"1695","name":"小田萌菜","kana":"","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-28","joinDate":"2026-08-06","trialDate":"2026-07-31","trialTime":"15:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1696","name":"中村早絵利","kana":"ｱｶﾑﾗｻｴﾘ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-28","joinDate":"","trialDate":"2026-08-05","trialTime":"13:00","store":"横川店","staff":"mai","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL不在/既読あり/SMS済"},{"no":"1697","name":"宮内真紀","kana":"ﾐﾔｳﾁﾏｷ","age":"50-","trialMonth":"2026/09","inquiryMonth":"2026/07","inquiryDate":"2026-07-29","joinDate":"2026-09-01","trialDate":"2026-09-01","trialTime":"13:00","store":"並木店","staff":"Serika","result":"入会","course":"DAY3","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":20372,"note":"既読あり/返信なし/TEL不在/TELで確定"},{"no":"1698","name":"松本 花菜","kana":"ﾏﾂﾓﾄﾊﾅ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-29","joinDate":"","trialDate":"2026-08-10","trialTime":"15:00","store":"並木店","staff":"Yone","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"友達とペアでやるかも"},{"no":"1699","name":"木村菜々美","kana":"ｷﾑﾗﾅﾅﾐ","age":"20-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-30","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"mai","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"都合が悪くなりキャンセル"},{"no":"1700","name":"藤本舞耶","kana":"ﾌｼﾞﾓﾄﾏﾔ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-29","joinDate":"","trialDate":"2026-08-01","trialTime":"15:00","store":"横川店","staff":"Rio","result":"入会","course":"554₊2","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":41000,"note":""},{"no":"1701","name":"栗矢美紀","kana":"ｸﾘﾔﾐｷ","age":"60-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-29","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"公式insta","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし"},{"no":"1702","name":"谷口優里香","kana":"ﾀﾆｸﾞﾁﾕﾘｶ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-30","joinDate":"","trialDate":"2026-08-09","trialTime":"12:00","store":"横川店","staff":"Rio","result":"入会","course":"ラストダイエット","courseCategory":"コース","channel":"公式insta","applyType":"体験","amount":293181,"note":"既読あり/返信なし/SMS済TEL不在"},{"no":"1703","name":"安長菜緒","kana":"ﾔｽﾅｶﾞﾅｵ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/07","inquiryDate":"2026-07-30","joinDate":"","trialDate":"2026-08-06","trialTime":"13:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1704","name":"太田実来","kana":"ｵｵﾀﾐｸ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-02","joinDate":"2026-08-18","trialDate":"2026-08-13","trialTime":"17:00","store":"横川店","staff":"mai","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"入会後キャンセル"},{"no":"1705","name":"THIDAR AYE","kana":"ﾃｨﾀﾞ　ｱｲ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-01","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1706","name":"村松麻未","kana":"ﾑﾗﾏﾂﾏﾐ","age":"","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-02","joinDate":"","trialDate":"2026-08-17","trialTime":"16:00","store":"横川店","staff":"Rio","result":"入会","course":"DAY2","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":39400,"note":"お子様連れ来店"},{"no":"1707","name":"空　麻規子","kana":"","age":"50-","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-31","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1708","name":"長谷川希望","kana":"","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-02","joinDate":"","trialDate":"2026-08-06","trialTime":"16:00","store":"並木店","staff":"Kana","result":"入会","course":"コース","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":147027,"note":"2ヵ月"},{"no":"1709","name":"五重目里香子","kana":"","age":"","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-03","joinDate":"2026-08-20","trialDate":"2026-08-20","trialTime":"13:00","store":"横川店","staff":"Rio","result":"入会","course":"DAY4","courseCategory":"月会費","channel":"インスタ広告","applyType":"体験","amount":36181,"note":""},{"no":"1710","name":"原智乃","kana":"","age":"","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-03","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"リスティング広告","applyType":"体験","amount":0,"note":""},{"no":"1711","name":"松本さき","kana":"ﾏﾂﾓﾄ　ｻｷ","age":"20-24","trialMonth":"2026/08","inquiryMonth":"2026/06","inquiryDate":"2026-06-20","joinDate":"","trialDate":"2026-08-14","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"紹介","applyType":"体験","amount":8250,"note":"Izumi知人"},{"no":"1712","name":"二井内瑞紀","kana":"ﾆｲｳﾁﾐｽﾞｷ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-04","joinDate":"","trialDate":"2026-08-20","trialTime":"18:30","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/SMS済"},{"no":"1713","name":"高原春香","kana":"ﾀｶﾊﾗﾊﾙｶ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-05","joinDate":"","trialDate":"2026-08-20","trialTime":"18:30","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/SMS済/二井内様とペア希望"},{"no":"1714","name":"山内萌花","kana":"ﾔﾏｳﾁﾓｴｶ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-05","joinDate":"2026-08-21","trialDate":"2026-08-21","trialTime":"10:00","store":"並木店","staff":"Serika","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":124000,"note":""},{"no":"1715","name":"森田夏帆","kana":"ﾓﾘﾀｶﾎ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-06","joinDate":"2026-08-19","trialDate":"2026-08-19","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":114000,"note":"合同回数券10+5　LGL過去客"},{"no":"1716","name":"中森友香","kana":"ﾅｶﾓﾘﾄﾓｶ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-08","joinDate":"","trialDate":"2026-08-09","trialTime":"10:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":"SMS済"},{"no":"1717","name":"米元弥生","kana":"","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-08","joinDate":"","trialDate":"2026-08-10","trialTime":"13:00","store":"横川店","staff":"mai","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"ダイエット2，3ヵ月で検討中"},{"no":"1718","name":"濱崎優卯","kana":"","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-08","joinDate":"2026-09-19","trialDate":"2026-08-09","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":"TEL不在/SMS済　入会金など9月頂戴予定"},{"no":"1719","name":"栗矢美紀","kana":"ｸﾘﾔﾐｷ","age":"","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-29","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1720","name":"服部 ゆりこ","kana":"ﾊｯﾄﾘﾕﾘｺ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-08","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"公式insta","applyType":"体験","amount":0,"note":"2度目の申込"},{"no":"1784","name":"亀井桜子","kana":"ｶﾒｲｻｸﾗｺ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-17","joinDate":"2026-11-01","trialDate":"2026-11-01","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":16000,"note":"中川結衣菜さん知り合い　11月分頂戴済み"},{"no":"1722","name":"大井千晶","kana":"ｵｵｲﾁｱｷ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-09","joinDate":"","trialDate":"2026-08-23","trialTime":"11:00","store":"横川店","staff":"mai","result":"入会","course":"night月3","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":21054,"note":""},{"no":"1723","name":"徳丸万里子","kana":"ﾄｸﾏﾙﾏﾘｺ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-09","joinDate":"2026-08-15","trialDate":"2026-08-13","trialTime":"13:00","store":"横川店","staff":"Rio","result":"入会","course":"回数券","courseCategory":"回数券","channel":"Googleマップ","applyType":"体験","amount":95000,"note":""},{"no":"1724","name":"山田明依","kana":"ﾔﾏﾀﾞﾒｲ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-09","joinDate":"","trialDate":"2026-08-15","trialTime":"11:00","store":"横川店","staff":"mai","result":"入会","course":"コース","courseCategory":"コース","channel":"Googleマップ","applyType":"体験","amount":240000,"note":"3か月集中コース"},{"no":"1725","name":"沖川如美","kana":"ｵｷｶﾞﾜﾕｷﾐ","age":"50-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-11","joinDate":"","trialDate":"2026-09-02","trialTime":"18:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":"既読あり/予定合わず返信なし/メールあり再案内"},{"no":"1726","name":"佐藤那美","kana":"ｻﾄｳﾅﾐ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-11","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし/優先予約メール済"},{"no":"1727","name":"山岡奈緒美","kana":"ﾔﾏｵｶﾅｵﾐ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-11","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わず返信なし/優先予約メール済"},{"no":"1728","name":"正木梨津子","kana":"ﾏｻｷﾘﾂｺ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-14","joinDate":"2026-08-19","trialDate":"2026-08-19","trialTime":"09:00","store":"Leg Lab.28","staff":"Ami","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":149900,"note":"合同回数券10+5、オプション5回券"},{"no":"1729","name":"宮本小瑶子","kana":"","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-13","joinDate":"","trialDate":"2026-08-29","trialTime":"09:00","store":"並木店","staff":"Kana","result":"入会","course":"コース","courseCategory":"コース","channel":"公式insta","applyType":"体験","amount":163364,"note":""},{"no":"1730","name":"石川ひめか","kana":"ｲｼｶﾜﾋﾒｶ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-14","joinDate":"2026-08-24","trialDate":"2026-08-24","trialTime":"14:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":0,"note":"クレカ使用エラーのためストアーズ決済。"},{"no":"1731","name":"田口愛弓","kana":"ﾀｸﾞﾁｱﾕﾐ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-14","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/予定合わずキャンセル"},{"no":"1732","name":"成田あかり","kana":"ﾅﾘﾀｱｶﾘ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-15","joinDate":"","trialDate":"2026-09-12","trialTime":"09:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1733","name":"平野咲葵","kana":"","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-15","joinDate":"","trialDate":"2026-09-17","trialTime":"15:00","store":"並木店","staff":"Kana","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"8月が一杯で9月を案内/TEL不在/仕事のためキャンセル"},{"no":"1734","name":"廣戸ゆりの","kana":"ﾋﾛﾄﾕﾘﾉ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-15","joinDate":"","trialDate":"2026-09-05","trialTime":"15:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1735","name":"早稲田優衣","kana":"ﾜｾﾀﾞﾕｲ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-16","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL不在/自動キャンセル"},{"no":"1736","name":"小泉佑梨亜","kana":"ｺｲｽﾞﾐﾕﾘｱ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-15","joinDate":"2026-09-12","trialDate":"2026-09-01","trialTime":"18:00","store":"横川店","staff":"mai","result":"入会","course":"コース","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":240000,"note":"３ヵ月コース/９月１２日支払予定"},{"no":"1755","name":"河野優佳","kana":"ｺｳﾉﾕｳｶ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-24","joinDate":"2026-10-01","trialDate":"2026-10-01","trialTime":"12:00","store":"並木店","staff":"Serika","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":15840,"note":""},{"no":"1737","name":"森下 玲奈","kana":"","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-16","joinDate":"2026-08-22","trialDate":"2026-08-22","trialTime":"16:00","store":"横川店","staff":"Rio","result":"入会","course":"コース","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":200263,"note":"２か月コース"},{"no":"1737","name":"藤井あかり","kana":"ﾌｼﾞｲｱｶﾘ","age":"","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-08","joinDate":"2026-09-15","trialDate":"2026-09-15","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券","courseCategory":"回数券","channel":"紹介","applyType":"体験","amount":144000,"note":"チェンジのお客様紹介"},{"no":"1738","name":"森脇訓子","kana":"ﾓﾘﾜｷ","age":"40-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-08","joinDate":"","trialDate":"2026-09-26","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"","courseCategory":"","channel":"公式insta","applyType":"体験","amount":39400,"note":""},{"no":"1738","name":"竹中しのぶ","kana":"ﾀｹﾅｶｼﾉﾌﾞ","age":"","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-17","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":""},{"no":"1739","name":"見崎絵夢","kana":"ﾐｻｷｴﾑ","age":"","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-19","joinDate":"2026-09-06","trialDate":"2026-09-06","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"インスタ広告","applyType":"体験","amount":0,"note":"10月～、公式LINECPより→入会金無料"},{"no":"1739","name":"杉浦瑞希","kana":"ｽｷﾞｳﾗﾐｽﾞｷ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-08","joinDate":"2026-09-11","trialDate":"2026-09-11","trialTime":"09:00","store":"並木店","staff":"Serika","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":173364,"note":""},{"no":"1740","name":"松エリ","kana":"ﾏﾂｴﾘ","age":"50-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-19","joinDate":"2026-09-07","trialDate":"2026-09-07","trialTime":"","store":"並木店","staff":"Yone","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1740","name":"平井由紀","kana":"ﾋﾗｲﾕｷ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-08","joinDate":"2026-09-24","trialDate":"2026-09-19","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":73636,"note":""},{"no":"1741","name":"森本彩","kana":"ﾓﾘﾓﾄｱﾔ","age":"30-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-09","joinDate":"2026-10-02","trialDate":"2026-10-02","trialTime":"13:00","store":"並木店","staff":"Kana","result":"入会","course":"コース","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":240000,"note":"leglab過去客"},{"no":"1741","name":"竹本姫来里","kana":"ﾀｹﾓﾄﾋﾗﾘ","age":"20-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-21","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"mai","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"体調不良の為"},{"no":"1742","name":"小笠綾夏","kana":"ｵｶﾞｻｱﾔｶ","age":"","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-21","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/TEL不在/自動キャンセル"},{"no":"1746","name":"川本翔子","kana":"ｶﾜﾓﾄｼｮｳｺ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-13","joinDate":"","trialDate":"2026-10-02","trialTime":"18:30","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1744","name":"田中あゆみ","kana":"ﾀﾅｶｱﾕﾐ","age":"40-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-13","joinDate":"2026-09-18","trialDate":"2026-09-18","trialTime":"15:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":78400,"note":""},{"no":"1744","name":"山本ゆき","kana":"ﾔﾏﾓﾄﾕｷ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-21","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/TEL不在/自動キャンセル"},{"no":"1745","name":"吉本 有歩","kana":"","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-22","joinDate":"2026-09-14","trialDate":"2026-09-14","trialTime":"11:00","store":"並木店","staff":"Serika","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":90727,"note":""},{"no":"1745","name":"宮本 佳奈","kana":"ﾐﾔﾓﾄｶﾅ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-12","joinDate":"","trialDate":"2026-09-29","trialTime":"16:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":8250,"note":""},{"no":"1746","name":"田辺ゆりな","kana":"ﾀﾅﾍﾞﾕﾘﾅ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-23","joinDate":"","trialDate":"2026-09-07","trialTime":"11:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1750","name":"生田彩香","kana":"ｲｸﾀｱﾔｶ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-23","joinDate":"2026-10-05","trialDate":"2026-10-03","trialTime":"15:00","store":"横川店","staff":"Rio","result":"入会","course":"コース","courseCategory":"コース","channel":"その他","applyType":"体験","amount":163363,"note":"SMS済"},{"no":"1747","name":"新井侑","kana":"ｱﾗｲﾕｳ","age":"30-34","trialMonth":"2026/07","inquiryMonth":"2026/07","inquiryDate":"2026-07-25","joinDate":"","trialDate":"2026-08-23","trialTime":"14:00","store":"Leg Lab.28","staff":"Izumi","result":"入会","course":"75/10回","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1747","name":"福原 美彩","kana":"ﾌｸﾊﾗ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-17","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"用事ができた為"},{"no":"1748","name":"長谷川 莉央","kana":"ﾊｾｶﾞﾜﾘｵ","age":"","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-24","joinDate":"","trialDate":"2026-08-31","trialTime":"16:00","store":"横川店","staff":"Rio","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":105000,"note":""},{"no":"1748","name":"岡崎弥和","kana":"ｵｶｻﾞｷﾐﾜ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-17","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"自動キャンセル"},{"no":"1749","name":"権田桂子","kana":"ｺﾞﾝﾀﾞｹｲｺ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-24","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/TELで9月の予定がまだわからないとのこと"},{"no":"1749","name":"藤本美里","kana":"ﾌｼﾞﾓﾄﾐｻﾄ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-17","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"予定が合わない"},{"no":"1750","name":"岡田美穂","kana":"ｵｶﾀﾞﾐﾎ","age":"50-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-31","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"自動キャンセル"},{"no":"1759","name":"堀亜耶奈","kana":"ﾎﾘｱﾔﾅ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-26","joinDate":"2026-10-06","trialDate":"2026-10-03","trialTime":"10:00","store":"並木店","staff":"Serika","result":"入会","course":"553+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":32400,"note":""},{"no":"1751","name":"山根 琳","kana":"","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-19","joinDate":"","trialDate":"2026-09-21","trialTime":"18:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済"},{"no":"1751","name":"玉澤乃梨子","kana":"ｱﾏｻﾞﾜﾉﾘｺ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-25","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/TEL不在/自動キャンセル"},{"no":"1752","name":"海野美月","kana":"ｳﾐﾉﾐﾂｷ","age":"","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-27","joinDate":"","trialDate":"2026-09-01","trialTime":"16:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"公式insta","applyType":"体験","amount":0,"note":"09036365281"},{"no":"1752","name":"谷川眞実","kana":"ﾀﾆｶﾞﾜﾏﾐ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-20","joinDate":"","trialDate":"2026-09-27","trialTime":"16:00","store":"横川店","staff":"Rio","result":"入会","course":"コース","courseCategory":"コース","channel":"検索","applyType":"体験","amount":250000,"note":""},{"no":"1753","name":"遠藤想","kana":"ｴﾝﾄﾞｳｺｺﾛ","age":"","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-27","joinDate":"2026-09-08","trialDate":"2026-09-08","trialTime":"11:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"50/5回","courseCategory":"回数券","channel":"公式insta","applyType":"体験","amount":5500,"note":"09064090225"},{"no":"1753","name":"平田里奈","kana":"ﾋﾗﾀﾘﾅ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-23","joinDate":"2026-09-28","trialDate":"2026-09-28","trialTime":"10:00","store":"並木店","staff":"Serika","result":"入会","course":"554+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":65450,"note":"フードオプション追加　フードと入会金は初回トレーニング10/6に"},{"no":"1754","name":"井上愛","kana":"ｲﾉｳｴｱｲ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-27","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"電話にてキャンセル"},{"no":"1764","name":"岡本まなみ","kana":"ｵｶﾓﾄﾏﾅﾐ","age":"40-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-03","joinDate":"2026-10-03","trialDate":"2026-10-03","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"入会","course":"552+4","courseCategory":"月会費","channel":"インスタ広告","applyType":"体験","amount":25850,"note":"さきさんインスタ/090-4572-8751"},{"no":"1754","name":"新井りの","kana":"ｱﾗｲﾘﾉ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-24","joinDate":"","trialDate":"2026-10-06","trialTime":"16:00","store":"並木店","staff":"Yone","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1736","name":"今本陽未","kana":"","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-07","joinDate":"","trialDate":"2026-10-07","trialTime":"11:00","store":"Leg Lab.28","staff":"Ami","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"子ども体調不良のため"},{"no":"1756","name":"和田桃佳","kana":"ﾜﾀﾞﾓﾓｶ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-30","joinDate":"2026-09-29","trialDate":"2026-09-29","trialTime":"18:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":163363,"note":"体調不良の為"},{"no":"1756","name":"市村愛莉沙","kana":"ｲﾁﾑﾗｱﾘｻ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-24","joinDate":"2026-09-30","trialDate":"2026-09-30","trialTime":"12:00","store":"並木店","staff":"Serika","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":""},{"no":"1757","name":"近藤亜美","kana":"ｺﾝﾄﾞｳ","age":"30-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-31","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"既読あり/TEL不在"},{"no":"1757","name":"緑谷 綾華","kana":"","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-24","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"返信なし"},{"no":"1758","name":"唐津玲華","kana":"ｶﾗﾂﾚｲｶ","age":"","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-31","joinDate":"2026-09-16","trialDate":"2026-09-16","trialTime":"15:00","store":"並木店","staff":"Yone","result":"入会","course":"回数券","courseCategory":"回数券","channel":"リスティング広告","applyType":"体験","amount":78400,"note":""},{"no":"1760","name":"卜部真利子","kana":"ｳﾗﾍﾞﾏﾘｺ","age":"30-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-27","joinDate":"2026-10-07","trialDate":"2026-10-07","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"入会","course":"100/10回","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":207150,"note":""},{"no":"1759","name":"古田まりこ","kana":"ﾌﾙﾀﾏﾘｺ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/08","inquiryDate":"2026-08-30","joinDate":"","trialDate":"2026-09-22","trialTime":"16:00","store":"横川店","staff":"Rio","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"けがの為"},{"no":"1765","name":"芥川寧々","kana":"","age":"","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-30","joinDate":"","trialDate":"2026-10-07","trialTime":"16:00","store":"横川店","staff":"mai","result":"入会","course":"553+4","courseCategory":"月会費","channel":"リスティング広告","applyType":"体験","amount":33636,"note":"080-8244-8661"},{"no":"1767","name":"権藤 和修加","kana":"","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-30","joinDate":"2026-10-23","trialDate":"2026-10-09","trialTime":"10:00","store":"並木店","staff":"Serika","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"10/23返信"},{"no":"1769","name":"磯部真里","kana":"ｲｿﾍﾞﾏﾘ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-02","joinDate":"","trialDate":"2026-10-10","trialTime":"09:00","store":"並木店","staff":"Kana","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"金銭的問題で今は支払が出来ない為"},{"no":"1775","name":"丸山 莉子","kana":"ﾏﾙﾔﾏﾘｺ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-09","joinDate":"","trialDate":"2026-10-10","trialTime":"18:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":"10/31までにお返事頂く"},{"no":"1761","name":"小沢綾子","kana":"ｵｻﾞﾜｱﾔｺ","age":"40-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-02","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":"さきさんインスタ/自動キャンセル"},{"no":"1762","name":"長崎亜弥","kana":"ﾅｶﾞｻｷｱﾐ","age":"40-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-28","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"個人insta","applyType":"体験","amount":0,"note":"TEL不在"},{"no":"1763","name":"高竹愛里","kana":"","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-02","joinDate":"","trialDate":"2026-09-24","trialTime":"18:00","store":"横川店","staff":"mai","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/自己都合当日キャンセル"},{"no":"1763","name":"三分一 奈美","kana":"ｻﾝﾌﾞｲﾁﾅﾐ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-28","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"その他SNS","applyType":"体験","amount":0,"note":"TEL不在　自動キャンセル"},{"no":"1766","name":"髙田涼芭","kana":"","age":"10-19","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-30","joinDate":"2026-10-14","trialDate":"2026-10-14","trialTime":"10:00","store":"並木店","staff":"Yone","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1743","name":"ハートレス優羽","kana":"ﾊｰﾄﾚｽﾕｳﾊ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-12","joinDate":"","trialDate":"2026-10-15","trialTime":"11:00","store":"Leg Lab.28","staff":"Ami","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"LINEにてキャンセル連絡、11月シフト決まり次第再度ご連絡するとのこと"},{"no":"1765","name":"田代美鈴","kana":"ﾀｼﾛﾐｽｽﾞ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-03","joinDate":"2026-09-16","trialDate":"2026-09-16","trialTime":"09:00","store":"並木店","staff":"Serika","result":"入会","course":"コース","courseCategory":"コース","channel":"インスタ広告","applyType":"体験","amount":240000,"note":""},{"no":"1761","name":"やまとくあいか","kana":"ﾔﾏﾄｸｱｲｶ","age":"","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-28","joinDate":"","trialDate":"2026-10-15","trialTime":"12:00","store":"並木店","staff":"Kana","result":"未入会","course":"","courseCategory":"","channel":"紹介","applyType":"体験","amount":0,"note":"武安様ご紹介"},{"no":"1764","name":"波多野花音","kana":"ﾊﾀﾉｶﾉﾝ","age":"10-19","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-30","joinDate":"2026-10-24","trialDate":"2026-10-17","trialTime":"14:00","store":"並木店","staff":"Serika","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"10/24までに返事"},{"no":"1766","name":"近藤千尋","kana":"ｺﾝﾄﾞｳﾁﾋﾛ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-04","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL不在/自動キャンセル"},{"no":"1755","name":"岡本麻奈未","kana":"ｵｶﾓﾄﾏﾅﾐ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/08","inquiryDate":"2026-08-28","joinDate":"","trialDate":"2026-10-18","trialTime":"14:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"公式insta","applyType":"体験","amount":0,"note":"080-1635-1561　翌日LINE済み返信なし"},{"no":"1767","name":"掛　華純","kana":"ｶｹｶｽﾐ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-04","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済/TEL不在/日程合わず"},{"no":"1768","name":"藤原遥奈","kana":"","age":"","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-01","joinDate":"","trialDate":"2026-10-18","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"Googleマップ","applyType":"体験","amount":26000,"note":""},{"no":"1768","name":"友塚あみ","kana":"ﾄﾓﾂｶｱﾐ","age":"20-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-03","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"SMS済 9/11他社体験"},{"no":"1769","name":"武安麻子","kana":"ﾀｹﾔｽｱｻｺ","age":"30-","trialMonth":"2026/09","inquiryMonth":"2026/09","inquiryDate":"2026-09-05","joinDate":"2026-09-12","trialDate":"2026-09-08","trialTime":"09:00","store":"並木店","staff":"Serika","result":"入会","course":"551+2","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":10000,"note":"SMS済 9/11他社体験9/12来店　10月S2+4"},{"no":"1760","name":"中村保子","kana":"ﾅｶﾑﾗﾔｽｺ","age":"40-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-02","joinDate":"","trialDate":"2026-10-20","trialTime":"11:00","store":"横川店","staff":"mai","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"月1+2で保留→連絡なし未入会"},{"no":"1778","name":"小田 菜美","kana":"","age":"40-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-13","joinDate":"","trialDate":"2026-10-20","trialTime":"13:00","store":"MOB LAB","staff":"Satoe","result":"未入会","course":"","courseCategory":"","channel":"紹介","applyType":"体験","amount":0,"note":""},{"no":"1771","name":"門田舞子","kana":"ｶﾄﾞﾀﾏｲｺ","age":"40-","trialMonth":"2026/08","inquiryMonth":"2026/04","inquiryDate":"2026-04-22","joinDate":"2026-08-29","trialDate":"2026-05-26","trialTime":"11:00","store":"MOB LAB","staff":"Satoe","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":0,"note":"フード３ヶ月"},{"no":"1785","name":"堀川 貴絵","kana":"ﾎﾘｶﾜﾀｶｴ","age":"30-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-18","joinDate":"2026-10-21","trialDate":"2026-10-21","trialTime":"11:00","store":"並木店","staff":"Kana","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":""},{"no":"1790","name":"瀬川優里恵","kana":"ｾｶﾞﾜﾕﾘｴ","age":"30-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-21","joinDate":"2026-10-23","trialDate":"2026-10-23","trialTime":"09:00","store":"並木店","staff":"Serika","result":"入会","course":"552+2","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":10000,"note":"今月は551+2"},{"no":"1774","name":"羽賀 帆花","kana":"","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-06","joinDate":"2026-10-24","trialDate":"2026-10-24","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":263863,"note":"ラストlight　CP1割OFF"},{"no":"1789","name":"大橋 由貴","kana":"ｵｵﾊｼﾕｷ","age":"30-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-21","joinDate":"2026-10-26","trialDate":"2026-10-26","trialTime":"16:00","store":"並木店","staff":"Kana","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":26000,"note":""},{"no":"1758","name":"何瓊(酒井ゆい）","kana":"ｶｹｲ","age":"40-","trialMonth":"2026/10","inquiryMonth":"2026/09","inquiryDate":"2026-09-25","joinDate":"2026-10-28","trialDate":"2026-10-27","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"コース","courseCategory":"コース","channel":"HP","applyType":"体験","amount":137027,"note":""},{"no":"1786","name":"宮林望実","kana":"","age":"","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-14","joinDate":"","trialDate":"2026-10-27","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"既存会員","applyType":"体験","amount":0,"note":"izumiお声がけ"},{"no":"1791","name":"内海智穂","kana":"ｳﾂﾐﾁﾎ","age":"40-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-23","joinDate":"2026-10-29","trialDate":"2026-10-29","trialTime":"12:00","store":"Leg Lab.28","staff":"Ami","result":"入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1793","name":"門脇萌奈香","kana":"","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-24","joinDate":"","trialDate":"2026-10-29","trialTime":"16：00","store":"横川店","staff":"Rio","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"仕事の為キャンセル"},{"no":"1780","name":"森 夕莉","kana":"","age":"","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-13","joinDate":"","trialDate":"2026-10-30","trialTime":"18:30","store":"並木店","staff":"Kana","result":"キャンセル","course":"","courseCategory":"","channel":"リスティング広告","applyType":"体験","amount":0,"note":""},{"no":"1781","name":"中川結依菜","kana":"ﾅｶｶﾞﾜﾕｲﾅ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-15","joinDate":"2026-10-31","trialDate":"2026-10-31","trialTime":"11:00","store":"並木店","staff":"Kana","result":"入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1776","name":"松本瑞希","kana":"ﾏﾂﾓﾄﾐｽﾞｷ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-11","joinDate":"","trialDate":"2026-11-02","trialTime":"11:00","store":"並木店","staff":"Kana","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1779","name":"三宅由倭","kana":"ﾐﾔｹﾕｲ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-13","joinDate":"2026-11-02","trialDate":"2026-11-02","trialTime":"18:30","store":"並木店","staff":"Kana","result":"入会","course":"ラストダイエット","courseCategory":"コース","channel":"HP","applyType":"体験","amount":333000,"note":"平日18時希望のため11月に体験。シフト決まったら連絡くる"},{"no":"1794","name":"本村 未侑","kana":"ﾓﾄﾑﾗﾐﾕｳ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-26","joinDate":"","trialDate":"2026-11-02","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"162,250返金済/1130来店予定"},{"no":"1796","name":"炭川佳代","kana":"ｽﾐﾀﾆｶﾖ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-29","joinDate":"","trialDate":"2026-11-02","trialTime":"16:00","store":"横川店","staff":"mai","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"お金の使い方を確認したいので持ち帰り。本日中にご入会連絡で入会金半額。"},{"no":"1799","name":"沖本 佳代子","kana":"ｵｷﾓﾄｶﾖｺ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-01","joinDate":"","trialDate":"2026-11-03","trialTime":"14:00","store":"横川店","staff":"Rio","result":"入会","course":"","courseCategory":"月会費","channel":"その他","applyType":"体験","amount":24400,"note":""},{"no":"1792","name":"船川梨花","kana":"ﾌﾅｶﾜﾘｶ","age":"40-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-23","joinDate":"","trialDate":"2026-11-04","trialTime":"15:00","store":"並木店","staff":"Serika","result":"未入会","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":14256,"note":"11/30返信　DAY"},{"no":"1782","name":"岡本陽奈","kana":"ｵｶﾓﾄﾋﾅ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-14","joinDate":"","trialDate":"2026-11-07","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"保留","course":"","courseCategory":"","channel":"その他SNS","applyType":"体験","amount":0,"note":"モビも体験後検討（12月予約）"},{"no":"1802","name":"川西裕子","kana":"ｶﾜﾆｼﾕｳｺ","age":"50-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-03","joinDate":"","trialDate":"2026-11-07","trialTime":"11:00","store":"横川店","staff":"Rio","result":"未入会","course":"","courseCategory":"","channel":"看板","applyType":"体験","amount":0,"note":"TEL不在/SMS済,モビラボ体験してから入会を決める（体験日12月予定）"},{"no":"1804","name":"大久保日向","kana":"","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-05","joinDate":"2026-11-08","trialDate":"2026-11-08","trialTime":"11:00","store":"並木店","staff":"Yone","result":"入会","course":"553+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":32727,"note":""},{"no":"1807","name":"佐伯美音","kana":"","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-07","joinDate":"","trialDate":"2026-11-08","trialTime":"14:00","store":"横川店","staff":"Rio","result":"入会","course":"552+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":41000,"note":""},{"no":"1770","name":"福原早織","kana":"ﾌｸﾊﾗｻｵﾘ","age":"40-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-03","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"直前でないと予定がわからないためキャンセル"},{"no":"1772","name":"森脇淳子","kana":"ｵﾘﾜｷｼﾞｭﾝｺ","age":"30-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-04","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"平日18時以降ご希望"},{"no":"1773","name":"藤本福子","kana":"ﾌｼﾞﾓﾄﾌｸｺ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-05","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":"返信なし"},{"no":"1795","name":"盛ちはる","kana":"ﾓﾘﾁﾊﾙ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-28","joinDate":"","trialDate":"2026-11-10","trialTime":"","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"返信なしで自動キャンセル"},{"no":"1797","name":"谷本瑞希","kana":"ﾀﾆﾓﾄﾐｽﾞｷ","age":"20-","trialMonth":"2026/10","inquiryMonth":"2026/10","inquiryDate":"2026-10-30","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"返信なし"},{"no":"1777","name":"宮岡 梨沙","kana":"ﾐﾔｵｶﾘｻ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-12","joinDate":"","trialDate":"2026-11-22","trialTime":"16:00","store":"並木店","staff":"Yone","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"3ヶ月コース希望→現金3分割可能か上層部に打診中→クレジット作成か月額プラン+Fに変更で提案中"},{"no":"1811","name":"烏田佳奈","kana":"ｶﾗｽﾀﾞｶﾅ","age":"30-34","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-12","joinDate":"2026-12-01","trialDate":"2026-11-12","trialTime":"","store":"Leg Lab.28","staff":"Izumi","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"75回数券/11月CP検討。モビも体験希望（12月/1月予約）"},{"no":"1801","name":"古田万結","kana":"ﾌﾙﾀﾏﾕ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-03","joinDate":"","trialDate":"2026-11-13","trialTime":"13:00","store":"並木店","staff":"Yone","result":"入会","course":"","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1805","name":"山本陽子","kana":"ﾔﾏﾓﾄﾖｳｺ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-06","joinDate":"2026-11-18","trialDate":"2026-11-13","trialTime":"16:00","store":"並木店","staff":"Kana","result":"入会","course":"コース","courseCategory":"コース","channel":"紹介","applyType":"体験","amount":240000,"note":"11/18カード入金"},{"no":"1721","name":"鎌田彩","kana":"ｶﾏﾀｱﾔｱﾔ","age":"50-","trialMonth":"2026/08","inquiryMonth":"2026/08","inquiryDate":"2026-08-09","joinDate":"","trialDate":"2026-08-10","trialTime":"11:00","store":"並木店","staff":"Kana","result":"入会","course":"回数券","courseCategory":"回数券","channel":"HP","applyType":"体験","amount":72000,"note":"過去８月にLeg体験済。担当高梨さん"},{"no":"1815","name":"田部美代子","kana":"","age":"40-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-15","joinDate":"","trialDate":"2026-11-20","trialTime":"11:00","store":"横川店","staff":"mai","result":"未入会","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL済  廿日市から通えるか考えたい（DAYプランで検討）"},{"no":"1798","name":"山本愛乃","kana":"","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-31","joinDate":"2026-11-28","trialDate":"2026-11-22","trialTime":"11:00","store":"横川店","staff":"Rio","result":"入会","course":"","courseCategory":"月会費","channel":"検索","applyType":"体験","amount":41000,"note":""},{"no":"1820","name":"藤岡 美咲","kana":"ﾌｼﾞｵｶﾐｻｷ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-17","joinDate":"","trialDate":"2026-11-23","trialTime":"17:00","store":"並木店","staff":"Yone","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"2ヶ月コース希望。クレジット決済がエラーの為ストアーズもしくは12月決済？"},{"no":"1825","name":"波志 実花子","kana":"","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-23","joinDate":"","trialDate":"2026-11-26","trialTime":"15:00","store":"Leg Lab.28","staff":"Izumi","result":"保留","course":"","courseCategory":"","channel":"その他SNS","applyType":"体験","amount":0,"note":""},{"no":"1803","name":"江草美春","kana":"ｴｸﾞｻﾐﾊﾙ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-04","joinDate":"","trialDate":"2026-11-27","trialTime":"11:00","store":"並木店","staff":"Kana","result":"入会","course":"","courseCategory":"月会費","channel":"インスタ広告","applyType":"体験","amount":26000,"note":""},{"no":"1816","name":"宮本若奈","kana":"ﾐﾔﾓﾄﾜｶﾅ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-16","joinDate":"2026-12-12","trialDate":"2026-11-28","trialTime":"14:00","store":"横川店","staff":"Rio","result":"保留","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":"入会金・体験料0円CP適応。他ジム体験してから入会決めたい。12/12に返事待ち。"},{"no":"1823","name":"尾崎 文香","kana":"ｵｻﾞｷﾌﾐｶ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-21","joinDate":"","trialDate":"2026-11-28","trialTime":"11:00","store":"横川店","staff":"mai","result":"入会","course":"554+4","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":28800,"note":"TEL: 070-8943-5263 / 第1希望(11/22午後)満席のため第2希望(11/28 11:00)で仮予約下書き作成"},{"no":"1788","name":"吉和恵","kana":"ﾖｼﾜﾒｸﾞﾐ","age":"50-","trialMonth":"2026/11","inquiryMonth":"2026/10","inquiryDate":"2026-10-21","joinDate":"","trialDate":"2026-11-29","trialTime":"14:00","store":"並木店","staff":"Yone","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1828","name":"谷本かほ","kana":"ﾀﾆﾓﾄｶﾎ","age":"30-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-27","joinDate":"2026-12-05","trialDate":"2026-12-01","trialTime":"11:00","store":"横川店","staff":"mai","result":"保留","course":"","courseCategory":"","channel":"検索","applyType":"体験","amount":0,"note":"第2希望（12/1 11:00〜 横川店 / mai）にて仮予約（体験枠 新規 谷本かほ様 仮） / TEL: 08038775227　他ジムも見て旦那さま相談（今週中12/６までにいったん連絡いただく）"},{"no":"1787","name":"清水明日香","kana":"ｼﾐｽﾞｱｽｶ","age":"40-","trialMonth":"2026/12","inquiryMonth":"2026/10","inquiryDate":"2026-10-19","joinDate":"","trialDate":"2026-12-02","trialTime":"10:00","store":"Leg Lab.28","staff":"Ami","result":"保留","course":"","courseCategory":"","channel":"インスタ広告","applyType":"体験","amount":0,"note":"必要性は感じているが金額がネックで即決は難しい為一度持ち帰り。12/9再度連絡予定"},{"no":"1819","name":"玉井優亜","kana":"ﾀﾏｲﾕｱ","age":"","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-17","joinDate":"","trialDate":"2026-12-04","trialTime":"12:00","store":"Leg Lab.28","staff":"Ami","result":"保留","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"インスタDMまつばらさきさん　07037790225、他店舗比較。1週間後再度連絡"},{"no":"1810","name":"水野琳南","kana":"","age":"20-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-11","joinDate":"","trialDate":"2026-12-04","trialTime":"11:00","store":"並木店","staff":"Kana","result":"入会","course":"552+2","courseCategory":"月会費","channel":"HP","applyType":"体験","amount":16000,"note":""},{"no":"1822","name":"柴田明日夏","kana":"ｼﾊﾞﾀｱｽｶ","age":"20-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-19","joinDate":"","trialDate":"2026-12-06","trialTime":"11:00","store":"並木店","staff":"Yone","result":"未体験","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1826","name":"福井 水菜","kana":"ﾌｸｲﾐｽﾞﾅ","age":"30-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-25","joinDate":"","trialDate":"2026-12-07","trialTime":"17:30","store":"横川店","staff":"mai","result":"未体験","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"希望日（11/28・11/29午前）満席→平日17:30以降・土日祝希望で再調整中（12/7 18:00 mai・12/19 16:00 mai・12/24 18:00 mai・12/27 11:00 Rio 仮押さえ） / TEL: 090-9462-3934"},{"no":"1831","name":"綿井彩乃","kana":"ﾜﾀｲｱﾔﾉ","age":"20-","trialMonth":"2026/12","inquiryMonth":"2026/12","inquiryDate":"2026-12-04","joinDate":"","trialDate":"2026-12-07","trialTime":"16:00","store":"並木店","staff":"Yone","result":"未体験","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL: 080-4553-2255 / 第1希望(12/7 15:00)で仮予約下書き作成"},{"no":"1817","name":"沖由香里","kana":"ｵｷﾕｶﾘ","age":"50-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-17","joinDate":"","trialDate":"2026-12-12","trialTime":"13:00","store":"並木店","staff":"Yone","result":"未体験","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""},{"no":"1823","name":"カワイアヤカ","kana":"","age":"20-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-20","joinDate":"","trialDate":"2026-12-17","trialTime":"09:30","store":"並木店","staff":"Kana","result":"未体験","course":"","courseCategory":"","channel":"過去客","applyType":"体験","amount":0,"note":""},{"no":"1830","name":"佐伯文子","kana":"ｻｴｷﾌﾐｺ","age":"40-","trialMonth":"2026/12","inquiryMonth":"2026/11","inquiryDate":"2026-11-30","joinDate":"","trialDate":"2026-12-19","trialTime":"16:00","store":"横川店","staff":"mai","result":"体験日未定","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"希望日（12/5・12/6午後）満席のため別日案内（12/10 16:00 mai、12/18 13:00 Rio、12/19 16:00 mai 仮押さえ） / TEL: 090-9831-0167"},{"no":"1800","name":"久保 沙織","kana":"ｳﾎﾞｻｵﾘ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-03","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"予定が合わない"},{"no":"1806","name":"渡邊沙弥子","kana":"ﾜﾀﾅﾍﾞｻﾖｺ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-07","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"返信なしで自動キャンセル"},{"no":"1809","name":"矢野広子","kana":"ﾔﾉﾋﾛｺ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-10","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"返信なしで自動キャンセル"},{"no":"1813","name":"石田舞子","kana":"ｲｼﾀﾞﾏｲｺ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-13","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"TEL済/返信なしで自動キャンセル"},{"no":"1818","name":"木澤茉莉","kana":"ｷｻﾞﾜﾘﾅ","age":"30-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-17","joinDate":"","trialDate":"","trialTime":"","store":"横川店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"返信なしで自動キャンセル"},{"no":"1821","name":"矢野広子","kana":"ﾔﾉﾋﾛｺ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-19","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"Serika","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"予定が合わない"},{"no":"1824","name":"新川梢","kana":"","age":"","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-22","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"その他SNS","applyType":"体験","amount":0,"note":"返信なしで自動キャンセル"},{"no":"1827","name":"森 夕莉","kana":"ﾓﾘﾕｳﾘ","age":"20-","trialMonth":"2026/11","inquiryMonth":"2026/11","inquiryDate":"2026-11-26","joinDate":"","trialDate":"","trialTime":"","store":"並木店","staff":"","result":"キャンセル","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":"希望日（11/29・11/27午前）満席のため別日案内（12/1 13:00 Kana、12/5 15:00 Serika、12/9 12:00 Kana 仮押さえ） / TEL: 080-5628-2254"},{"no":"1833","name":"立花亜梨沙","kana":"ﾀﾁﾊﾞﾅｱﾘｻ","age":"30-","trialMonth":"2026/12","inquiryMonth":"2026/12","inquiryDate":"2026-12-04","joinDate":"","trialDate":"","trialTime":"","store":"Leg Lab.28","staff":"","result":"体験日未定","course":"","courseCategory":"","channel":"HP","applyType":"体験","amount":0,"note":""}],"kpiByMonth":{"2024/01":{"横川店":{"退会者数":6,"会費売上":1165601,"回数券売上":1154483,"商品売上":60737,"コース売上":414046,"既存顧客数":157,"入会者数":8,"問合数":8,"新規顧客単価":59721,"新規売上高":477768},"並木店":{"退会者数":14,"会費売上":1286246,"回数券売上":367183,"商品売上":29792,"コース売上":456774,"既存顧客数":181,"入会者数":9,"問合数":17,"新規売上高":778764,"新規顧客単価":86529}},"2024/02":{"横川店":{"退会者数":10,"会費売上":916077,"回数券売上":806291,"商品売上":88119,"コース売上":861819,"既存顧客数":162,"入会者数":10,"問合数":17,"新規顧客単価":93718,"新規売上高":937179},"並木店":{"退会者数":12,"会費売上":1181821,"回数券売上":835019,"商品売上":20555,"コース売上":539865,"既存顧客数":170,"入会者数":7,"問合数":15,"新規売上高":760178,"新規顧客単価":108597}},"2024/03":{"横川店":{"退会者数":8,"会費売上":959107,"回数券売上":1037560,"商品売上":139837,"コース売上":1176819,"既存顧客数":165,"入会者数":11,"問合数":18,"新規顧客単価":127421,"新規売上高":1401631},"並木店":{"退会者数":14,"会費売上":1119498,"回数券売上":488823,"商品売上":115192,"コース売上":371819,"既存顧客数":153,"入会者数":6,"問合数":17,"新規売上高":223272,"新規顧客単価":37212}},"2024/04":{"横川店":{"退会者数":11,"会費売上":863543,"回数券売上":847192,"商品売上":159933,"コース売上":1223638,"既存顧客数":160,"入会者数":10,"問合数":12,"新規顧客単価":69227,"新規売上高":692270},"並木店":{"退会者数":11,"会費売上":936820,"回数券売上":431282,"商品売上":106505,"コース売上":771750,"既存顧客数":148,"入会者数":10,"問合数":13,"新規売上高":772670,"新規顧客単価":77267}},"2024/05":{"横川店":{"退会者数":7,"会費売上":863040,"回数券売上":893732,"商品売上":120674,"コース売上":885455,"既存顧客数":156,"入会者数":6,"問合数":12,"新規顧客単価":94552,"新規売上高":567309},"並木店":{"退会者数":14,"会費売上":898402,"回数券売上":744096,"商品売上":162887,"コース売上":1361804,"既存顧客数":152,"入会者数":19,"問合数":29,"新規売上高":1616052,"新規顧客単価":85055}},"2024/06":{"横川店":{"退会者数":6,"会費売上":854140,"回数券売上":891000,"商品売上":80465,"コース売上":517847,"既存顧客数":162,"入会者数":10,"問合数":23,"新規顧客単価":49454,"新規売上高":494543},"並木店":{"退会者数":9,"会費売上":944698,"回数券売上":29905,"商品売上":85992,"コース売上":1466229,"既存顧客数":161,"入会者数":17,"問合数":32,"新規売上高":1055160,"新規顧客単価":62068}},"2024/07":{"横川店":{"退会者数":7,"会費売上":913120,"回数券売上":341655,"商品売上":68983,"コース売上":1257728,"既存顧客数":167,"入会者数":11,"問合数":22,"新規顧客単価":95929,"新規売上高":1055222},"並木店":{"退会者数":18,"会費売上":1060870,"回数券売上":392187,"商品売上":176935,"コース売上":1044092,"既存顧客数":160,"入会者数":18,"問合数":25,"新規売上高":1104846,"新規顧客単価":61380}},"2024/08":{"横川店":{"退会者数":7,"会費売上":962211,"回数券売上":803465,"商品売上":75591,"コース売上":881819,"既存顧客数":179,"入会者数":8,"問合数":18,"新規顧客単価":113202,"新規売上高":905616},"並木店":{"退会者数":10,"会費売上":1019580,"回数券売上":604006,"商品売上":102104,"コース売上":1004092,"既存顧客数":167,"入会者数":14,"問合数":27,"新規売上高":1106792,"新規顧客単価":79057}},"2024/09":{"横川店":{"退会者数":2,"会費売上":1035510,"回数券売上":603842,"商品売上":121137,"コース売上":725951,"既存顧客数":179,"入会者数":6,"問合数":15,"新規顧客単価":97991,"新規売上高":587944},"並木店":{"退会者数":8,"会費売上":1047820,"回数券売上":691819,"商品売上":87942,"コース売上":856682,"既存顧客数":168,"入会者数":13,"問合数":20,"新規売上高":1097584,"新規顧客単価":84430}},"2024/10":{"横川店":{"退会者数":3,"会費売上":1166474,"回数券売上":906646,"商品売上":223228,"コース売上":454546,"既存顧客数":174,"入会者数":7,"問合数":13,"新規顧客単価":65435,"新規売上高":458042},"並木店":{"退会者数":9,"会費売上":1080160,"回数券売上":476546,"商品売上":519324,"コース売上":666495,"既存顧客数":164,"入会者数":8,"問合数":24,"新規売上高":300807,"新規顧客単価":37601}},"2024/11":{"横川店":{"退会者数":6,"会費売上":1045292,"回数券売上":827019,"商品売上":93094,"コース売上":780299,"既存顧客数":163,"入会者数":2,"問合数":17,"新規顧客単価":191220,"新規売上高":382440},"並木店":{"退会者数":6,"会費売上":1119347,"回数券売上":1184287,"商品売上":101764,"コース売上":542228,"既存顧客数":158,"入会者数":3,"問合数":9,"新規売上高":157999,"新規顧客単価":52666}},"2024/12":{"横川店":{"退会者数":35,"会費売上":822763,"回数券売上":95000,"商品売上":176942,"コース売上":1190741,"既存顧客数":124,"入会者数":8,"問合数":15,"新規顧客単価":157712,"新規売上高":1261697},"並木店":{"退会者数":35,"会費売上":937978,"回数券売上":298682,"商品売上":259714,"コース売上":261753,"既存顧客数":134,"入会者数":5,"問合数":11,"新規売上高":118181,"新規顧客単価":23636}},"2025/01":{"横川店":{"退会者数":2,"(1年未満)":1,"会費売上":880118,"技術売上":35819,"回数券売上":158637,"商品売上":322825,"コース売上":707872,"既存顧客数":128,"入会者数":7,"問合数":12,"新規顧客単価":104535,"新規売上高":731745,"既存売上高":1373526,"既存客単価":10731},"並木店":{"退会者数":15,"1年〉退会者数":11,"会費売上":1075500,"技術売上":9000,"回数券売上":90250,"商品売上":156692,"コース売上":641447,"既存顧客数":125,"入会者数":13,"問合数":16,"新規売上高":919973,"新規顧客単価":70767,"既存売上高":1052916,"既存客単価":8423}},"2025/02":{"横川店":{"退会者数":10,"(1年未満)":6,"会費売上":1068981,"技術売上":56500,"回数券売上":395319,"商品売上":121066,"コース売上":371658,"既存顧客数":132,"入会者数":7,"問合数":7,"新規顧客単価":47861,"新規売上高":335027,"既存売上高":1678497,"既存客単価":12716},"並木店":{"退会者数":6,"1年〉退会者数":5,"会費売上":903147,"技術売上":59000,"回数券売上":219091,"商品売上":156692,"コース売上":452371,"既存顧客数":119,"入会者数":5,"問合数":8,"新規売上高":217177,"新規顧客単価":43435,"既存売上高":1573124,"既存客単価":13220}},"2025/03":{"横川店":{"退会者数":9,"(1年未満)":3,"会費売上":986709,"技術売上":108000,"回数券売上":1066319,"商品売上":189349,"コース売上":534921,"既存顧客数":120,"入会者数":7,"問合数":11,"新規顧客単価":70619,"新規売上高":494335,"既存売上高":2390963,"既存客単価":19925},"並木店":{"退会者数":14,"1年〉退会者数":6,"会費売上":1129123,"技術売上":39000,"回数券売上":333955,"商品売上":87028,"コース売上":207923,"既存顧客数":112,"入会者数":5,"問合数":10,"新規売上高":299033,"新規顧客単価":59807,"既存売上高":1497996,"既存客単価":13375}},"2025/04":{"横川店":{"退会者数":12,"(1年未満)":4,"会費売上":1007600,"技術売上":46000,"回数券売上":576932,"商品売上":197628,"コース売上":316937,"既存顧客数":118,"入会者数":4,"問合数":7,"新規顧客単価":111461,"新規売上高":445845,"既存売上高":1699252,"既存客単価":14400},"並木店":{"退会者数":10,"1年〉退会者数":5,"会費売上":1173033,"技術売上":18000,"回数券売上":150750,"商品売上":114229,"コース売上":332019,"既存顧客数":122,"入会者数":3,"問合数":8,"新規売上高":70258,"新規顧客単価":23419,"既存売上高":1717773,"既存客単価":14080}},"2025/05":{"横川店":{"退会者数":32,"(1年未満)":7,"会費売上":1078601,"技術売上":63637,"回数券売上":691774,"商品売上":99474,"コース売上":674119,"既存顧客数":100,"入会者数":6,"問合数":9,"新規顧客単価":122959,"新規売上高":737756,"既存売上高":1869849,"既存客単価":18698},"並木店":{"退会者数":2,"1年〉退会者数":0,"会費売上":1391074,"技術売上":70000,"回数券売上":180069,"商品売上":58519,"コース売上":1316194,"既存顧客数":117,"入会者数":9,"問合数":14,"新規売上高":1369280,"新規顧客単価":152142,"既存売上高":1646576,"既存客単価":14073}},"2025/06":{"横川店":{"退会者数":7,"(1年未満)":1,"会費売上":1165510,"技術売上":105251,"回数券売上":474137,"商品売上":12833,"コース売上":45000,"既存顧客数":101,"入会者数":1,"問合数":6,"新規顧客単価":135275,"新規売上高":135275,"既存売上高":1667456,"既存客単価":16509},"並木店":{"退会者数":6,"1年〉退会者数":1,"会費売上":1579200,"技術売上":51274,"回数券売上":60455,"商品売上":52269,"コース売上":858215,"既存顧客数":105,"入会者数":6,"問合数":8,"新規売上高":719429,"新規顧客単価":119905,"既存売上高":1881984,"既存客単価":17924}},"2025/07":{"横川店":{"退会者数":8,"(1年未満)":0,"会費売上":1184691,"技術売上":71819,"回数券売上":474137,"商品売上":12833,"コース売上":1297028,"既存顧客数":103,"入会者数":9,"問合数":16,"新規顧客単価":134802,"新規売上高":1213220,"既存売上高":1827288,"既存客単価":17741},"並木店":{"退会者数":2,"1年〉退会者数":2,"会費売上":1545964,"技術売上":38455,"回数券売上":189546,"商品売上":39465,"コース売上":858215,"既存顧客数":114,"入会者数":6,"問合数":13,"新規売上高":1139078,"新規顧客単価":189846,"既存売上高":1532567,"既存客単価":13444}},"2025/08":{"横川店":{"退会者数":10,"(1年未満)":2,"会費売上":1193600,"技術売上":46000,"回数券売上":270319,"商品売上":46492,"コース売上":604882,"既存顧客数":97,"入会者数":5,"問合数":10,"新規顧客単価":116308,"新規売上高":581542,"既存売上高":1579751,"既存客単価":16286},"並木店":{"退会者数":14,"1年〉退会者数":7,"会費売上":1450237,"技術売上":18000,"回数券売上":180069,"商品売上":25428,"コース売上":268910,"既存顧客数":108,"入会者数":3,"問合数":5,"新規売上高":428381,"新規顧客単価":142794,"既存売上高":1514263,"既存客単価":14021}},"2025/09":{"横川店":{"退会者数":5,"(1年未満)":2,"会費売上":1135840,"技術売上":25000,"回数券売上":630888,"商品売上":24619,"コース売上":718228,"既存顧客数":94,"入会者数":3,"問合数":5,"新規顧客単価":266909,"新規売上高":800726,"既存売上高":1733849,"既存客単価":18445},"並木店":{"退会者数":3,"1年〉退会者数":2,"会費売上":1360419,"技術売上":11819,"回数券売上":180069,"商品売上":25469,"コース売上":991692,"既存顧客数":111,"入会者数":6,"問合数":8,"新規売上高":843726,"新規顧客単価":140621,"既存売上高":1725742,"既存客単価":15547}},"2025/10":{"横川店":{"退会者数":1,"(1年未満)":1,"会費売上":1197329,"技術売上":74455,"回数券売上":153887,"商品売上":17237,"コース売上":753655,"既存顧客数":98,"入会者数":5,"問合数":7,"新規顧客単価":100791,"新規売上高":503954,"既存売上高":1692609,"既存客単価":17272},"並木店":{"退会者数":8,"1年〉退会者数":1,"会費売上":1396055,"技術売上":12547,"回数券売上":0,"商品売上":73282,"コース売上":826629,"既存顧客数":112,"入会者数":5,"問合数":12,"新規売上高":568181,"新規顧客単価":113636,"既存売上高":1740332,"既存客単価":15539}},"2025/11":{"横川店":{"退会者数":0,"(1年未満)":0,"会費売上":1263746,"技術売上":82819,"回数券売上":180069,"商品売上":158123,"コース売上":596182,"既存顧客数":102,"入会者数":8,"問合数":12,"新規顧客単価":117910,"新規売上高":943282,"既存売上高":1337657,"既存客単価":13114},"並木店":{"退会者数":5,"1年〉退会者数":1,"会費売上":1482992,"技術売上":20455,"回数券売上":0,"商品売上":16873,"コース売上":480583,"既存顧客数":110,"入会者数":8,"問合数":12,"新規売上高":424768,"新規顧客単価":53096,"既存売上高":1576135,"既存客単価":14329}},"2025/12":{"横川店":{"退会者数":6,"(1年未満)":3,"会費売上":1385655,"技術売上":5000,"回数券売上":503501,"商品売上":144128,"コース売上":161428,"既存顧客数":97,"入会者数":1,"問合数":5,"新規顧客単価":152027,"新規売上高":152027,"既存売上高":2047685,"既存客単価":21110},"並木店":{"退会者数":6,"1年〉退会者数":4,"会費売上":1634564,"技術売上":85910,"回数券売上":503501,"商品売上":70615,"コース売上":582264,"既存顧客数":127,"入会者数":7,"問合数":16,"新規売上高":340262,"新規顧客単価":48609,"既存売上高":2536592,"既存客単価":19973}},"2026/01":{"横川店":{"退会者数":6,"(1年未満)":3,"会費売上":1359610,"技術売上":76001,"回数券売上":270319,"商品売上":67800,"コース売上":1459892,"既存顧客数":102,"入会者数":5,"問合数":11,"新規顧客単価":333327,"新規売上高":1666633,"既存売上高":1566989,"既存客単価":15363},"並木店":{"退会者数":0,"1年〉退会者数":0,"会費売上":1506146,"技術売上":80229,"回数券売上":60455,"商品売上":41369,"コース売上":1341628,"既存顧客数":121,"入会者数":8,"問合数":27,"新規売上高":763728,"新規顧客単価":109104,"既存売上高":2266099,"既存客単価":18728}},"2026/02":{"横川店":{"退会者数":6,"(1年未満)":2,"会費売上":1353637,"技術売上":43000,"回数券売上":211160,"商品売上":98456,"コース売上":1338628,"既存顧客数":107,"入会者数":11,"問合数":16,"新規顧客単価":130953,"新規売上高":1440480,"既存売上高":1604401,"既存客単価":14994},"並木店":{"退会者数":5,"1年〉退会者数":4,"会費売上":1422800,"技術売上":244573,"回数券売上":480038,"商品売上":29955,"コース売上":0,"既存顧客数":123,"入会者数":4,"問合数":18,"新規売上高":51010,"新規顧客単価":8502,"既存売上高":2126356,"既存客単価":17287}},"2026/03":{"横川店":{"退会者数":7,"(1年未満)":2,"会費売上":1373855,"技術売上":30000,"回数券売上":360138,"商品売上":179892,"コース売上":326728,"既存顧客数":106,"入会者数":9,"問合数":16,"新規顧客単価":62332,"新規売上高":560990,"既存売上高":1709623,"既存客単価":16129},"並木店":{"退会者数":5,"1年〉退会者数":4,"会費売上":1574000,"技術売上":255632,"回数券売上":760991,"商品売上":75296,"コース売上":316574,"既存顧客数":120,"入会者数":8,"問合数":17,"新規売上高":304025,"新規顧客単価":50671,"既存売上高":2678868,"既存客単価":22324}},"2026/04":{"横川店":{"退会者数":2,"(1年未満)":0,"会費売上":1418291,"技術売上":101819,"回数券売上":330773,"商品売上":63278,"コース売上":611728,"既存顧客数":101,"入会者数":9,"問合数":20,"新規顧客単価":80713,"新規売上高":726418,"既存売上高":2355954,"既存客単価":23326},"並木店":{"退会者数":0,"1年〉退会者数":0,"会費売上":1619710,"技術売上":74500,"回数券売上":602015,"商品売上":36310,"コース売上":749837,"既存顧客数":128,"入会者数":8,"問合数":21,"新規売上高":546641,"新規顧客単価":68330,"既存売上高":1979248,"既存客単価":15463}},"2026/05":{"横川店":{"退会者数":10,"(1年未満)":4,"会費売上":1415191,"技術売上":100000,"回数券売上":264603,"商品売上":64228,"コース売上":1184719,"既存顧客数":65,"入会者数":11,"問合数":18,"新規顧客単価":95603,"新規売上高":1051636,"既存売上高":1977103,"既存客単価":30417},"並木店":{"退会者数":7,"1年〉退会者数":3,"会費売上":1593946,"技術売上":143365,"回数券売上":650673,"商品売上":26019,"コース売上":270000,"既存顧客数":108,"入会者数":8,"問合数":18,"新規売上高":316136,"新規顧客単価":39517,"既存売上高":2367864,"既存客単価":21925}},"2026/06":{"横川店":{"退会者数":3,"(1年未満)":0,"会費売上":1307373,"技術売上":131910,"回数券売上":778933,"商品売上":122910,"コース売上":494401,"既存顧客数":72,"入会者数":9,"問合数":7,"新規顧客単価":92300,"新規売上高":830700,"既存売上高":2288375,"既存客単価":31783},"並木店":{"退会者数":2,"1年〉退会者数":1,"会費売上":1601955,"技術売上":110546,"回数券売上":1466855,"商品売上":24765,"コース売上":958320,"既存顧客数":108,"入会者数":14,"問合数":31,"新規売上高":1325340,"新規顧客単価":94667,"既存売上高":3253340,"既存客単価":30124}},"2026/07":{"横川店":{"退会者数":5,"(1年未満)":0,"会費売上":1610973,"技術売上":67274,"回数券売上":448446,"商品売上":123128,"コース売上":996391,"既存顧客数":79,"入会者数":7,"問合数":23,"新規顧客単価":161204,"新規売上高":1128427,"既存売上高":2117782,"既存客単価":26807},"並木店":{"退会者数":2,"1年〉退会者数":3,"会費売上":1699855,"技術売上":120228,"回数券売上":346483,"商品売上":321592,"コース売上":1207447,"既存顧客数":116,"入会者数":14,"問合数":31,"新規売上高":984364,"新規顧客単価":70312,"既存売上高":2711236,"既存客単価":23373}},"2026/08":{"横川店":{"退会者数":6,"(1年未満)":3,"会費売上":1519864,"技術売上":80000,"回数券売上":662273,"商品売上":87287,"コース売上":837246,"既存顧客数":85,"入会者数":12,"問合数":25,"新規顧客単価":101427,"新規売上高":1217118,"既存売上高":1969550,"既存客単価":23171},"並木店":{"退会者数":6,"1年〉退会者数":3,"会費売上":1580764,"技術売上":358819,"回数券売上":1072091,"商品売上":35620,"コース売上":599482,"既存顧客数":130,"入会者数":9,"問合数":27,"新規売上高":1193482,"新規顧客単価":132609,"既存売上高":2453291,"既存客単価":18871}},"2026/09":{"並木店":{"退会者数":6,"1年〉退会者数":4,"会費売上":1746183,"技術売上":372819,"回数券売上":610700,"商品売上":25128,"コース売上":942806,"既存顧客数":145,"入会者数":14,"問合数":27,"新規売上高":1312577,"新規顧客単価":93756,"既存売上高":2385055,"既存客単価":16449},"横川店":{"退会者数":9,"(1年未満)":5,"会費売上":1484892,"技術売上":65819,"回数券売上":759297,"商品売上":65928,"コース売上":802164,"既存顧客数":97,"入会者数":6,"問合数":12,"新規顧客単価":144106,"新規売上高":864636,"既存売上高":2313459,"既存客単価":23850}},"2026/10":{"並木店":{"退会者数":5,"1年〉退会者数":4,"会費売上":1831419,"技術売上":111273,"回数券売上":824129,"商品売上":108983,"コース売上":1069110,"既存顧客数":155,"入会者数":13,"問合数":28,"新規売上高":938930,"新規顧客単価":72225,"既存売上高":3400470,"既存客単価":21939},"横川店":{"退会者数":6,"1年〉退会者数":4,"会費売上":1417692,"技術売上":14869,"回数券売上":511274,"商品売上":346037,"コース売上":326729,"既存顧客数":108,"入会者数":3,"問合数":8,"新規売上高":234255,"新規顧客単価":78085,"既存売上高":2644000,"既存客単価":24481}},"2026/11":{"並木店":{"退会者数":15,"1年〉退会者数":12,"会費売上":1911673,"技術売上":79000,"回数券売上":263550,"商品売上":46682,"コース売上":994455,"既存顧客数":169,"入会者数":6,"問合数":22,"新規売上高":687318,"新規顧客単価":114553,"既存売上高":2611573,"既存客単価":15453},"横川店":{"退会者数":6,"1年〉退会者数":5,"会費売上":1517882,"技術売上":44400,"回数券売上":626117,"商品売上":291319,"コース売上":0,"既存顧客数":102,"入会者数":4,"問合数":10,"新規売上高":90400,"新規顧客単価":22600,"既存売上高":2389316,"既存客単価":23425}}}};
+
+    const BASE_STORES = ["Leg Lab.28", "横川店", "並木店"];
+    const RESULT_ORDER = ["入会", "未入会", "キャンセル", "保留", "未体験", "体験日未定"];
+    const COURSE_CATEGORIES = ["コース", "回数券", "月会費"];
+
+    const state = {
+      data: INITIAL_DATA,
+      isLiveSynced: false,
+      todayDate: getLocalTodayISO(),
+      todayRange: "day",      // "day" | "tomorrow" | "week" | "month"
+      todayStore: "ALL",
+      selectedMonth: "",      // e.g. "2026/11" or "ALL_2026"
+      cancelBasis: "trialMonth", // "trialMonth" | "inquiryMonth"
+      showJoinDetail: false
+    };
+
+    function getLocalTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(iso, delta) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatDateJP(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "未定";
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const w = ["日", "月", "火", "水", "木", "金", "土"][dt.getDay()];
+      return `${y}/${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")} (${w})`;
+    }
+
+    function formatShortDateJP(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "未定";
+      const [, m, d] = iso.split("-").map(Number);
+      const [y] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const w = ["日", "月", "火", "水", "木", "金", "土"][dt.getDay()];
+      return `${m}/${d} (${w})`;
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString("ja-JP");
+    }
+
+    function fmtYen(n) {
+      return "¥" + Number(Math.round(n || 0)).toLocaleString("ja-JP");
+    }
+
+    function fmtPct(num, den) {
+      if (!den) return "0.0%";
+      return ((num / den) * 100).toFixed(1) + "%";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastNotification");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function storeBadgeHtml(store) {
+      const st = store || "未設定";
+      let cls = "store-other";
+      if (st === "並木店") cls = "store-namiki";
+      else if (st === "横川店") cls = "store-yokokawa";
+      else if (st === "Leg Lab.28") cls = "store-leglab";
+      return `<span class="store-badge ${cls}">${escapeHtml(st)}</span>`;
+    }
+
+    function resultBadgeHtml(res) {
+      const r = res || "未設定";
+      let cls = "res-nojoin";
+      if (r === "入会") cls = "res-join";
+      else if (r === "キャンセル") cls = "res-cancel";
+      else if (r === "保留") cls = "res-hold";
+      else if (r === "未体験") cls = "res-untrial";
+      else if (r === "体験日未定") cls = "res-tbd";
+      return `<span class="result-badge ${cls}">${escapeHtml(r)}</span>`;
+    }
+
+    function getAvailableMonths() {
+      const set = new Set();
+      for (const r of state.data.inquiries || []) {
+        if (r.trialMonth && r.trialMonth >= "2026/06") set.add(r.trialMonth);
+      }
+      for (const ym of Object.keys(state.data.kpiByMonth || {})) {
+        if (ym >= "2026/06") set.add(ym);
+      }
+      return Array.from(set).sort().reverse(); // newest first, e.g. ["2026/12", "2026/11", ...]
+    }
+
+    function pickDefaultMonth() {
+      const months = getAvailableMonths();
+      const kpiMonths = Object.keys(state.data.kpiByMonth || {}).sort().reverse();
+      // Prefer latest month that has both inquiry data and KPI DB data (e.g. 2026/11), fallback to newest month
+      for (const m of months) {
+        if (kpiMonths.includes(m)) return m;
+      }
+      return months[0] || "2026/11";
+    }
+
+    function getActiveStoresForRecords(records) {
+      const stores = [...BASE_STORES];
+      const extras = new Set();
+      for (const r of records) {
+        if (r.store && !stores.includes(r.store)) extras.add(r.store);
+      }
+      return [...stores, ...Array.from(extras).sort()];
+    }
+
+    function filterInquiriesByPeriod(period, field = "trialMonth") {
+      const list = state.data.inquiries || [];
+      if (period === "ALL_2026") {
+        return list.filter(r => (r[field] || "") >= "2026/06");
+      }
+      return list.filter(r => r[field] === period);
+    }
+
+    /* =========================================================
+       Render 0: Sync Status Bar
+       ========================================================= */
+    function renderSyncStatus() {
+      const bar = document.getElementById("syncStatusBar");
+      const txt = document.getElementById("syncStatusText");
+      const meta = document.getElementById("syncStatusMeta");
+      const count = (state.data.inquiries || []).length;
+
+      if (state.isLiveSynced) {
+        bar.className = "status-bar status-online";
+        txt.textContent = "🟢 スプレッドシートとリアルタイム同期しています (オンライン)";
+        meta.textContent = `最終同期: ${state.data.syncedAt || "-"} ｜ 取得レコード: ${fmtNum(count)}件`;
+      } else {
+        bar.className = "status-bar status-snapshot";
+        txt.textContent = "📗 スプレッドシート実データ表示中（初期内蔵データ）";
+        meta.textContent = `データ時点: ${state.data.syncedAt || "-"} ｜ リアルタイム自動取得は右上「⚙️ 連携設定」から設定可能`;
+      }
+    }
+
+    /* =========================================================
+       Render 1: 本日の体験 (店舗・お客様名・体験開始時間・担当者)
+       ========================================================= */
+    function renderTodayTrials() {
+      const picker = document.getElementById("todayDatePicker");
+      picker.value = state.todayDate;
+
+      const heading = document.getElementById("todaySectionHeading");
+      const badge = document.getElementById("todayCountBadge");
+      const container = document.getElementById("todayScheduleContainer");
+
+      const realToday = getLocalTodayISO();
+      const baseIso = state.todayDate;
+      let filtered = [];
+      let labelText = "";
+
+      const all = (state.data.inquiries || []).filter(r => {
+        if (state.todayStore !== "ALL" && r.store !== state.todayStore) return false;
+        return Boolean(r.trialDate);
+      });
+
+      if (state.todayRange === "day") {
+        picker.value = baseIso;
+        const isToday = baseIso === realToday;
+        labelText = isToday ? `📅 本日の体験（${formatDateJP(baseIso)}）` : `📅 体験スケジュール（${formatDateJP(baseIso)}）`;
+        filtered = all.filter(r => r.trialDate === baseIso);
+      } else if (state.todayRange === "tomorrow") {
+        const tmr = addDaysISO(realToday, 1);
+        picker.value = tmr;
+        labelText = `📅 明日の体験（${formatDateJP(tmr)}）`;
+        filtered = all.filter(r => r.trialDate === tmr);
+      } else if (state.todayRange === "week") {
+        picker.value = baseIso;
+        const endIso = addDaysISO(baseIso, 6);
+        labelText = `📅 今後7日間の体験（${formatShortDateJP(baseIso)} 〜 ${formatShortDateJP(endIso)}）`;
+        filtered = all.filter(r => r.trialDate >= baseIso && r.trialDate <= endIso);
+      } else {
+        const ymPrefix = baseIso.slice(0, 7); // YYYY-MM
+        labelText = `📅 ${ymPrefix.replace("-", "年")}月の体験一覧`;
+        filtered = all.filter(r => r.trialDate.startsWith(ymPrefix));
+      }
+
+      // Sort by trialDate asc, trialTime asc
+      filtered.sort((a, b) => {
+        if (a.trialDate !== b.trialDate) return a.trialDate.localeCompare(b.trialDate);
+        return (a.trialTime || "99:99").localeCompare(b.trialTime || "99:99");
+      });
+
+      heading.textContent = labelText;
+      badge.textContent = `対象 ${filtered.length} 名`;
+
+      const showDateCol = state.todayRange !== "day" && state.todayRange !== "tomorrow";
+
+      let html = "";
+      if (filtered.length > 0) {
+        html += `<div class="table-wrap"><table class="matrix-table"><thead><tr>`;
+        if (showDateCol) html += `<th style="text-align:left;">体験日</th>`;
+        html += `
+          <th style="text-align:left;">店舗</th>
+          <th style="text-align:left;">お客様名</th>
+          <th style="text-align:center;">体験開始時間</th>
+          <th style="text-align:center;">担当者</th>
+          <th style="text-align:center;">ステータス</th>
+        </tr></thead><tbody>`;
+
+        for (const r of filtered) {
+          html += `<tr class="clickable-cell" data-record-no="${escapeHtml(r.no)}">`;
+          if (showDateCol) {
+            html += `<td style="text-align:left; font-weight:700;">${escapeHtml(formatShortDateJP(r.trialDate))}</td>`;
+          }
+          html += `
+            <td style="text-align:left;">${storeBadgeHtml(r.store)}</td>
+            <td style="text-align:left;">
+              <div style="font-weight:800; font-size:14px; color:#2b2340;">${escapeHtml(r.name)} <span style="font-size:11px; font-weight:600; color:#777;">様</span></div>
+              ${r.kana ? `<div style="font-size:10.5px; color:#888;">${escapeHtml(r.kana)}${r.age ? " ・ " + escapeHtml(r.age) : ""}</div>` : ""}
+            </td>
+            <td style="text-align:center;">
+              <span class="time-chip">⏰ ${escapeHtml(r.trialTime || "時間未定")}</span>
+            </td>
+            <td style="text-align:center;">
+              <span class="staff-chip">👤 ${escapeHtml(r.staff || "未割当")}</span>
+            </td>
+            <td style="text-align:center;">${resultBadgeHtml(r.result || "予定")}</td>
+          </tr>`;
+        }
+        html += `</tbody></table></div>`;
+      } else {
+        html += `
+          <div class="empty-today-box">
+            ✨ 指定日の体験予約はありません（0件）
+          </div>
+        `;
+      }
+
+      // Upcoming preview when viewing single day so staff always see next appointments
+      if (state.todayRange === "day") {
+        const upcoming = all
+          .filter(r => r.trialDate > baseIso && r.result !== "キャンセル")
+          .sort((a, b) => (a.trialDate + (a.trialTime || "")).localeCompare(b.trialDate + (b.trialTime || "")))
+          .slice(0, 6);
+
+        if (upcoming.length > 0) {
+          html += `
+            <div class="upcoming-subbox">
+              <div class="upcoming-title">
+                <span>⏭️ 次回以降の体験予定（直近 ${upcoming.length} 件）</span>
+                <span style="font-size:11px; color:#777; font-weight:600;">クリックでその日付へ切替</span>
+              </div>
+              <div class="upcoming-list">
+                ${upcoming.map(u => `
+                  <div class="upcoming-item" data-jump-date="${escapeHtml(u.trialDate)}">
+                    <div>
+                      <div style="font-weight:800; color:#433867;">${escapeHtml(formatShortDateJP(u.trialDate))} ${escapeHtml(u.trialTime || "")}</div>
+                      <div style="margin-top:2px; font-weight:700; color:#333;">${escapeHtml(u.name)} 様</div>
+                    </div>
+                    <div style="text-align:right;">
+                      ${storeBadgeHtml(u.store)}
+                      <div style="font-size:11px; color:#666; font-weight:700; margin-top:3px;">担当: ${escapeHtml(u.staff || "未定")}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = html;
+
+      // Bind row click -> single customer modal
+      container.querySelectorAll("tr[data-record-no]").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const no = tr.getAttribute("data-record-no");
+          const rec = (state.data.inquiries || []).find(x => x.no === no);
+          if (rec) openDrillModal(`${rec.name} 様の体験詳細`, [rec]);
+        });
+      });
+
+      // Bind upcoming jump click
+      container.querySelectorAll("[data-jump-date]").forEach(el => {
+        el.addEventListener("click", () => {
+          state.todayDate = el.getAttribute("data-jump-date");
+          state.todayRange = "day";
+          syncTodayRangePills();
+          renderTodayTrials();
+        });
+      });
+    }
+
+    function syncTodayRangePills() {
+      document.querySelectorAll("#todayRangePills .pill-switch-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.range === state.todayRange);
+      });
+    }
+
+    /* =========================================================
+       Render Month Selector & Mini Summary Strip
+       ========================================================= */
+    function renderMonthControls() {
+      const months = getAvailableMonths();
+      const currentMonthYM = getLocalTodayISO().slice(0, 7).replace("-", "/");
+      const select = document.getElementById("monthSelectDropdown");
+      const pillsBar = document.getElementById("monthPillsBar");
+
+      const options = [
+        ...months.map(m => ({
+          value: m,
+          label: m === currentMonthYM ? `${m}（当月速報）` : `${m} 月度`
+        })),
+        { value: "ALL_2026", label: "全期間累計（2026/06〜）" }
+      ];
+
+      select.innerHTML = options.map(o =>
+        `<option value="${escapeHtml(o.value)}" ${o.value === state.selectedMonth ? "selected" : ""}>${escapeHtml(o.label)}</option>`
+      ).join("");
+
+      pillsBar.innerHTML = options.map(o =>
+        `<button type="button" class="month-pill ${o.value === state.selectedMonth ? "active" : ""}" data-month="${escapeHtml(o.value)}">${escapeHtml(o.label)}</button>`
+      ).join("");
+
+      pillsBar.querySelectorAll(".month-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedMonth = btn.dataset.month;
+          renderMonthlySections();
+        });
+      });
+    }
+
+    function getPeriodDisplayName(period) {
+      return period === "ALL_2026" ? "2026/06〜最新 累計" : `${period} 月度`;
+    }
+
+    function renderMiniSummaryStrip(records) {
+      const total = records.length;
+      const joins = records.filter(r => r.result === "入会");
+      const cancels = records.filter(r => r.result === "キャンセル");
+      const salesSum = joins.reduce((acc, r) => acc + (r.amount || 0), 0);
+
+      const strip = document.getElementById("monthlySummaryStrip");
+      strip.innerHTML = `
+        <div class="summary-mini-card">
+          <div class="summary-mini-label">対象期間 体験・問合せ数</div>
+          <div class="summary-mini-val">${fmtNum(total)} <span style="font-size:13px;">名</span></div>
+          <div class="summary-mini-sub">${escapeHtml(getPeriodDisplayName(state.selectedMonth))}</div>
+        </div>
+        <div class="summary-mini-card">
+          <div class="summary-mini-label">新規入会者数（入会率）</div>
+          <div class="summary-mini-val" style="color:var(--success);">${fmtNum(joins.length)} <span style="font-size:13px;">名</span></div>
+          <div class="summary-mini-sub">対総数 入会率 ${fmtPct(joins.length, total)}</div>
+        </div>
+        <div class="summary-mini-card">
+          <div class="summary-mini-label">新規入会 売上合計</div>
+          <div class="summary-mini-val">${fmtYen(salesSum)}</div>
+          <div class="summary-mini-sub">新規客単価 ${joins.length ? fmtYen(salesSum / joins.length) : "—"}</div>
+        </div>
+        <div class="summary-mini-card">
+          <div class="summary-mini-label">新規問合せキャンセル数</div>
+          <div class="summary-mini-val" style="color:var(--danger);">${fmtNum(cancels.length)} <span style="font-size:13px;">件</span></div>
+          <div class="summary-mini-sub">キャンセル率 ${fmtPct(cancels.length, total)}</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       Render ① 体験月別人数（縦軸：結果 × 横軸：店舗 × 値：数）
+       ========================================================= */
+    function renderTrialMatrix(records) {
+      document.getElementById("trialMatrixPeriodLabel").textContent = `【${getPeriodDisplayName(state.selectedMonth)}】`;
+      const stores = getActiveStoresForRecords(records);
+
+      // Collect any unexpected result labels if present
+      const results = [...RESULT_ORDER];
+      for (const r of records) {
+        const res = r.result || "未設定";
+        if (!results.includes(res)) results.push(res);
+      }
+
+      let html = `<table class="matrix-table"><thead><tr><th>結果 ＼ 店舗</th>`;
+      for (const st of stores) {
+        html += `<th>${storeBadgeHtml(st)}</th>`;
+      }
+      html += `<th class="total-col-th">総計</th></tr></thead><tbody>`;
+
+      const colTotals = Object.fromEntries(stores.map(s => [s, 0]));
+      let grandTotal = 0;
+
+      for (const res of results) {
+        const rowRecs = records.filter(r => (r.result || "未設定") === res);
+        // Always show core outcomes (入会, 未入会, キャンセル, 保留); hide rare 0-count statuses unless non-zero
+        if (rowRecs.length === 0 && !["入会", "未入会", "キャンセル", "保留"].includes(res)) {
+          continue;
+        }
+
+        html += `<tr><td>${resultBadgeHtml(res)}</td>`;
+        let rowSum = 0;
+        for (const st of stores) {
+          const cellRecs = rowRecs.filter(r => (r.store || "未設定") === st);
+          const cnt = cellRecs.length;
+          rowSum += cnt;
+          colTotals[st] += cnt;
+
+          if (cnt > 0) {
+            html += `<td class="clickable-cell" data-drill-res="${escapeHtml(res)}" data-drill-store="${escapeHtml(st)}"><strong>${fmtNum(cnt)}</strong></td>`;
+          } else {
+            html += `<td class="zero-val">0</td>`;
+          }
+        }
+        grandTotal += rowSum;
+        if (rowSum > 0) {
+          html += `<td class="total-col clickable-cell" data-drill-res="${escapeHtml(res)}" data-drill-store="ALL">${fmtNum(rowSum)}</td>`;
+        } else {
+          html += `<td class="total-col zero-val">0</td>`;
+        }
+        html += `</tr>`;
+      }
+
+      // Total row
+      html += `<tr class="total-row"><td>総計</td>`;
+      for (const st of stores) {
+        const cnt = colTotals[st];
+        html += `<td class="${cnt > 0 ? "clickable-cell" : ""}" data-drill-res="ALL" data-drill-store="${escapeHtml(st)}">${fmtNum(cnt)}</td>`;
+      }
+      html += `<td class="${grandTotal > 0 ? "clickable-cell" : ""}" data-drill-res="ALL" data-drill-store="ALL">${fmtNum(grandTotal)}</td></tr>`;
+
+      // Conversion rate reference row
+      html += `<tr class="rate-ref-row"><td>参考：入会率（入会÷総計）</td>`;
+      for (const st of stores) {
+        const jCnt = records.filter(r => (r.store || "未設定") === st && r.result === "入会").length;
+        html += `<td>${colTotals[st] ? fmtPct(jCnt, colTotals[st]) : "—"}</td>`;
+      }
+      const totalJoin = records.filter(r => r.result === "入会").length;
+      html += `<td><strong>${grandTotal ? fmtPct(totalJoin, grandTotal) : "—"}</strong></td></tr>`;
+
+      html += `</tbody></table>`;
+
+      const wrap = document.getElementById("trialMatrixWrap");
+      wrap.innerHTML = html;
+
+      // Bind drill-down clicks
+      wrap.querySelectorAll(".clickable-cell").forEach(td => {
+        td.addEventListener("click", () => {
+          const res = td.getAttribute("data-drill-res");
+          const st = td.getAttribute("data-drill-store");
+          const matched = records.filter(r =>
+            (res === "ALL" || (r.result || "未設定") === res) &&
+            (st === "ALL" || (r.store || "未設定") === st)
+          );
+          const title = `① 体験月別人数 明細：${st === "ALL" ? "全店舗" : st} × ${res === "ALL" ? "全結果" : res}（${matched.length}名）`;
+          openDrillModal(title, matched);
+        });
+      });
+
+      // Render Store Stacked Mini Bars
+      const barsContainer = document.getElementById("trialStoreBars");
+      barsContainer.innerHTML = BASE_STORES.map(st => {
+        const sub = records.filter(r => r.store === st);
+        const tot = sub.length;
+        const j = sub.filter(r => r.result === "入会").length;
+        const c = sub.filter(r => r.result === "キャンセル").length;
+        const n = sub.filter(r => r.result === "未入会").length;
+        const o = tot - j - c - n;
+        const pct = v => (tot ? ((v / tot) * 100).toFixed(1) : 0);
+        return `
+          <div class="store-bar-card">
+            <div class="store-bar-head">
+              ${storeBadgeHtml(st)}
+              <span>計 ${fmtNum(tot)} 名</span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg" style="width:${pct(j)}%; background:#6aa84f;" title="入会 ${j}名"></div>
+              <div class="stacked-seg" style="width:${pct(o)}%; background:#e69138;" title="保留・未体験 ${o}名"></div>
+              <div class="stacked-seg" style="width:${pct(n)}%; background:#90a4ae;" title="未入会 ${n}名"></div>
+              <div class="stacked-seg" style="width:${pct(c)}%; background:#d9423e;" title="キャンセル ${c}名"></div>
+            </div>
+            <div class="store-bar-legend">
+              <span style="color:#2e7d32;">●入会 ${j}</span>
+              <span style="color:#ef6c00;">●保留/予定 ${o}</span>
+              <span style="color:#546e7a;">●未入会 ${n}</span>
+              <span style="color:#c62828;">●キャンセル ${c}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================
+       Render ② 新規入会者別売上明細（縦軸：コース分類 × 横軸：店舗 × 金額・数）
+       ========================================================= */
+    function renderSalesMatrix(records) {
+      document.getElementById("salesMatrixPeriodLabel").textContent = `【${getPeriodDisplayName(state.selectedMonth)}】`;
+      const joins = records.filter(r => r.result === "入会");
+      const stores = getActiveStoresForRecords(joins);
+
+      const categories = [...COURSE_CATEGORIES];
+      const hasUncategorized = joins.some(r => !r.courseCategory || !COURSE_CATEGORIES.includes(r.courseCategory));
+      if (hasUncategorized) {
+        categories.push("未分類");
+      }
+
+      let html = `<table class="matrix-table"><thead><tr><th rowspan="2">コース分類 ＼ 店舗</th>`;
+      for (const st of stores) {
+        html += `<th colspan="2">${storeBadgeHtml(st)}</th>`;
+      }
+      html += `<th colspan="2" class="total-col-th">総計</th></tr><tr>`;
+      for (let i = 0; i <= stores.length; i++) {
+        const extraCls = i === stores.length ? "total-col-th" : "";
+        html += `<th class="sub-th ${extraCls}">金額</th><th class="sub-th ${extraCls}">数</th>`;
+      }
+      html += `</tr></thead><tbody>`;
+
+      const storeTotals = Object.fromEntries(stores.map(s => [s, { amt: 0, cnt: 0 }]));
+      let grandAmt = 0;
+      let grandCnt = 0;
+
+      for (const cat of categories) {
+        const catRecs = joins.filter(r => {
+          const c = r.courseCategory && COURSE_CATEGORIES.includes(r.courseCategory) ? r.courseCategory : "未分類";
+          return c === cat;
+        });
+
+        html += `<tr><td>${escapeHtml(cat)}</td>`;
+        let rowAmt = 0;
+        let rowCnt = 0;
+
+        for (const st of stores) {
+          const cellRecs = catRecs.filter(r => (r.store || "未設定") === st);
+          const amt = cellRecs.reduce((s, r) => s + (r.amount || 0), 0);
+          const cnt = cellRecs.length;
+          rowAmt += amt;
+          rowCnt += cnt;
+          storeTotals[st].amt += amt;
+          storeTotals[st].cnt += cnt;
+
+          if (cnt > 0) {
+            html += `
+              <td class="clickable-cell" data-sales-cat="${escapeHtml(cat)}" data-sales-store="${escapeHtml(st)}"><strong>${fmtYen(amt)}</strong></td>
+              <td class="clickable-cell" data-sales-cat="${escapeHtml(cat)}" data-sales-store="${escapeHtml(st)}"><strong>${fmtNum(cnt)}</strong></td>
+            `;
+          } else {
+            html += `<td class="zero-val">¥0</td><td class="zero-val">0</td>`;
+          }
+        }
+
+        grandAmt += rowAmt;
+        grandCnt += rowCnt;
+        if (rowCnt > 0) {
+          html += `
+            <td class="total-col clickable-cell" data-sales-cat="${escapeHtml(cat)}" data-sales-store="ALL">${fmtYen(rowAmt)}</td>
+            <td class="total-col clickable-cell" data-sales-cat="${escapeHtml(cat)}" data-sales-store="ALL">${fmtNum(rowCnt)}</td>
+          `;
+        } else {
+          html += `<td class="total-col zero-val">¥0</td><td class="total-col zero-val">0</td>`;
+        }
+        html += `</tr>`;
+      }
+
+      // Total row
+      html += `<tr class="total-row"><td>総計</td>`;
+      for (const st of stores) {
+        const t = storeTotals[st];
+        html += `
+          <td class="${t.cnt > 0 ? "clickable-cell" : ""}" data-sales-cat="ALL" data-sales-store="${escapeHtml(st)}">${fmtYen(t.amt)}</td>
+          <td class="${t.cnt > 0 ? "clickable-cell" : ""}" data-sales-cat="ALL" data-sales-store="${escapeHtml(st)}">${fmtNum(t.cnt)}</td>
+        `;
+      }
+      html += `
+        <td class="${grandCnt > 0 ? "clickable-cell" : ""}" data-sales-cat="ALL" data-sales-store="ALL">${fmtYen(grandAmt)}</td>
+        <td class="${grandCnt > 0 ? "clickable-cell" : ""}" data-sales-cat="ALL" data-sales-store="ALL">${fmtNum(grandCnt)}</td>
+      </tr>`;
+
+      // Average unit price row
+      html += `<tr class="rate-ref-row"><td>参考：新規客単価（金額÷数）</td>`;
+      for (const st of stores) {
+        const t = storeTotals[st];
+        html += `<td colspan="2" style="text-align:center;">${t.cnt ? fmtYen(t.amt / t.cnt) : "—"}</td>`;
+      }
+      html += `<td colspan="2" style="text-align:center;"><strong>${grandCnt ? fmtYen(grandAmt / grandCnt) : "—"}</strong></td></tr>`;
+      html += `</tbody></table>`;
+
+      const wrap = document.getElementById("salesMatrixWrap");
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll(".clickable-cell").forEach(td => {
+        td.addEventListener("click", () => {
+          const cat = td.getAttribute("data-sales-cat");
+          const st = td.getAttribute("data-sales-store");
+          const matched = joins.filter(r => {
+            const c = r.courseCategory && COURSE_CATEGORIES.includes(r.courseCategory) ? r.courseCategory : "未分類";
+            return (cat === "ALL" || c === cat) && (st === "ALL" || (r.store || "未設定") === st);
+          });
+          openDrillModal(`② 新規入会売上 明細：${st === "ALL" ? "全店舗" : st} × ${cat === "ALL" ? "全分類" : cat}（${matched.length}名）`, matched);
+        });
+      });
+
+      // Individual enrolled member list
+      document.getElementById("salesCategoryNote").textContent = hasUncategorized
+        ? "※ コース分類が未入力の入会者も漏れなく「未分類」として集計しています"
+        : "";
+
+      const listWrap = document.getElementById("joinDetailListWrap");
+      listWrap.style.display = state.showJoinDetail ? "block" : "none";
+      document.getElementById("btnToggleJoinList").innerHTML =
+        `📋 当月の新規入会者 個別明細を${state.showJoinDetail ? "閉じる" : "表示"} (<span id="joinListCount">${fmtNum(joins.length)}</span>名) ${state.showJoinDetail ? "▲" : "▼"}`;
+
+      if (joins.length === 0) {
+        listWrap.innerHTML = `<div style="padding:14px; text-align:center; color:#777;">対象期間の新規入会者はまだいません</div>`;
+      } else {
+        const sortedJoins = [...joins].sort((a, b) => (a.trialDate || "").localeCompare(b.trialDate || ""));
+        listWrap.innerHTML = `
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>お客様名</th>
+                <th>店舗</th>
+                <th>体験日</th>
+                <th>担当者</th>
+                <th>コース分類</th>
+                <th>コース</th>
+                <th style="text-align:right;">金額</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sortedJoins.map(r => `
+                <tr>
+                  <td>${escapeHtml(r.name)} 様</td>
+                  <td style="text-align:center;">${storeBadgeHtml(r.store)}</td>
+                  <td style="text-align:center;">${escapeHtml(r.trialDate || "-")}</td>
+                  <td style="text-align:center;">${escapeHtml(r.staff || "-")}</td>
+                  <td style="text-align:center;">${escapeHtml(r.courseCategory || "未分類")}</td>
+                  <td style="text-align:left;">${escapeHtml(r.course || "-")}</td>
+                  <td style="font-weight:800;">${r.amount ? fmtYen(r.amount) : "¥0"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    /* =========================================================
+       Render ③ KPI（新規問合せキャンセル率・既存客単価・退会率）
+       ========================================================= */
+    function computeKpiDbStatsForPeriod(period) {
+      const kpiByMonth = state.data.kpiByMonth || {};
+      const kpiMonths = Object.keys(kpiByMonth).sort();
+      const latestConfirmedMonth = kpiMonths[kpiMonths.length - 1] || "";
+
+      let targetMonths = [];
+      let isFallbackPrev = false;
+
+      if (period === "ALL_2026") {
+        targetMonths = kpiMonths.filter(m => m >= "2026/06");
+      } else if (kpiByMonth[period]) {
+        targetMonths = [period];
+      } else {
+        // e.g. 2026/12 not yet closed in MUSE FIT重要指標DB2026_ver001
+        isFallbackPrev = true;
+        targetMonths = latestConfirmedMonth ? [latestConfirmedMonth] : [];
+      }
+
+      const calcStore = st => {
+        let rev = 0;
+        let cust = 0;
+        let quit = 0;
+        for (const m of targetMonths) {
+          const d = (kpiByMonth[m] && kpiByMonth[m][st]) || null;
+          if (!d) continue;
+          rev += Number(d["既存売上高"] || 0);
+          cust += Number(d["既存顧客数"] || 0);
+          quit += Number(d["退会者数"] || 0);
+        }
+        return {
+          hasData: cust > 0,
+          rev,
+          cust,
+          quit,
+          arpu: cust > 0 ? Math.round(rev / cust) : 0,
+          churnRate: cust > 0 ? (quit / cust) * 100 : 0
+        };
+      };
+
+      const yokokawa = calcStore("横川店");
+      const namiki = calcStore("並木店");
+      const totalRev = yokokawa.rev + namiki.rev;
+      const totalCust = yokokawa.cust + namiki.cust;
+      const totalQuit = yokokawa.quit + namiki.quit;
+
+      return {
+        isFallbackPrev,
+        referenceMonth: targetMonths.length === 1 ? targetMonths[0] : `${targetMonths[0] || ""}〜${targetMonths[targetMonths.length - 1] || ""}`,
+        stores: {
+          "Leg Lab.28": { hasData: false },
+          "横川店": yokokawa,
+          "並木店": namiki
+        },
+        total: {
+          hasData: totalCust > 0,
+          rev: totalRev,
+          cust: totalCust,
+          quit: totalQuit,
+          arpu: totalCust > 0 ? Math.round(totalRev / totalCust) : 0,
+          churnRate: totalCust > 0 ? (totalQuit / totalCust) * 100 : 0
+        }
+      };
+    }
+
+    function renderKpiSection() {
+      const period = state.selectedMonth;
+      document.getElementById("kpiPeriodLabel").textContent = `【${getPeriodDisplayName(period)}】`;
+
+      // 1) 新規問合せキャンセル率 from Inquiry Sheet
+      const inqRecords = filterInquiriesByPeriod(period, state.cancelBasis);
+      const cancelStats = {};
+      for (const st of BASE_STORES) {
+        const sub = inqRecords.filter(r => r.store === st);
+        const canc = sub.filter(r => r.result === "キャンセル").length;
+        cancelStats[st] = { total: sub.length, cancel: canc };
+      }
+      const totalInqCount = inqRecords.length;
+      const totalCancelCount = inqRecords.filter(r => r.result === "キャンセル").length;
+
+      // 2) 既存客単価 & 退会率 from 重要指標DB
+      const kpiDb = computeKpiDbStatsForPeriod(period);
+      const refBadge = kpiDb.isFallbackPrev
+        ? `<span class="ref-prev-chip">※当月未確定のため最新確定 ${escapeHtml(kpiDb.referenceMonth)} 実績</span>`
+        : "";
+
+      // Highlight 3 Total Cards
+      const cardsEl = document.getElementById("kpiHighlightCards");
+      cardsEl.innerHTML = `
+        <div class="kpi-box kpi-danger">
+          <div class="kpi-label">
+            <span>① 新規問合せキャンセル率（合計）</span>
+            <span style="font-size:11px; color:#888;">${state.cancelBasis === "trialMonth" ? "体験月基準" : "問合せ月基準"}</span>
+          </div>
+          <div class="kpi-value" style="color:var(--danger);">${fmtPct(totalCancelCount, totalInqCount)}</div>
+          <div class="kpi-formula-note">キャンセル ${fmtNum(totalCancelCount)}件 ÷ 総数 ${fmtNum(totalInqCount)}件</div>
+        </div>
+
+        <div class="kpi-box">
+          <div class="kpi-label">
+            <span>② 既存客単価（合計）</span>
+            <span style="font-size:11px; color:#888;">重要指標DB連動</span>
+          </div>
+          <div class="kpi-value">${kpiDb.total.hasData ? fmtYen(kpiDb.total.arpu) : "—"}</div>
+          <div class="kpi-formula-note">
+            既存売上 ${fmtYen(kpiDb.total.rev)} ÷ 既存顧客 ${fmtNum(kpiDb.total.cust)}名
+            ${refBadge ? `<br/>${refBadge}` : ""}
+          </div>
+        </div>
+
+        <div class="kpi-box kpi-warn">
+          <div class="kpi-label">
+            <span>③ 退会率（合計）</span>
+            <span style="font-size:11px; color:#888;">重要指標DB連動</span>
+          </div>
+          <div class="kpi-value" style="color:#c26416;">${kpiDb.total.hasData ? kpiDb.total.churnRate.toFixed(1) + "%" : "—"}</div>
+          <div class="kpi-formula-note">
+            退会者 ${fmtNum(kpiDb.total.quit)}名 ÷ 既存顧客 ${fmtNum(kpiDb.total.cust)}名
+            ${refBadge ? `<br/>${refBadge}` : ""}
+          </div>
+        </div>
+      `;
+
+      // Store x Total KPI Table
+      let html = `<table class="matrix-table"><thead><tr>
+        <th>KPI項目 ＼ 店舗</th>
+        <th>${storeBadgeHtml("Leg Lab.28")}</th>
+        <th>${storeBadgeHtml("横川店")}</th>
+        <th>${storeBadgeHtml("並木店")}</th>
+        <th class="total-col-th">合計（全店計）</th>
+      </tr></thead><tbody>`;
+
+      // Row 1: 新規問合せキャンセル率
+      html += `<tr><td>🚫 新規問合せキャンセル率</td>`;
+      for (const st of BASE_STORES) {
+        const cs = cancelStats[st];
+        html += `<td>
+          <span class="cell-main-val" style="color:${cs.cancel > 0 ? "#c62828" : "#2e7d32"};">${cs.total ? fmtPct(cs.cancel, cs.total) : "—"}</span>
+          <span class="cell-sub-val">${fmtNum(cs.cancel)} / ${fmtNum(cs.total)} 件</span>
+        </td>`;
+      }
+      html += `<td class="total-col">
+        <span class="cell-main-val" style="color:#c62828;">${totalInqCount ? fmtPct(totalCancelCount, totalInqCount) : "—"}</span>
+        <span class="cell-sub-val">${fmtNum(totalCancelCount)} / ${fmtNum(totalInqCount)} 件</span>
+      </td></tr>`;
+
+      // Row 2: 既存客単価
+      html += `<tr><td>💎 既存客単価 ${kpiDb.isFallbackPrev ? `<span class="ref-prev-chip">${escapeHtml(kpiDb.referenceMonth)}</span>` : ""}</td>`;
+      for (const st of BASE_STORES) {
+        const sData = kpiDb.stores[st];
+        if (!sData || !sData.hasData) {
+          html += `<td class="zero-val">—<span class="cell-sub-val">対象外</span></td>`;
+        } else {
+          html += `<td>
+            <span class="cell-main-val">${fmtYen(sData.arpu)}</span>
+            <span class="cell-sub-val">${fmtYen(sData.rev)} / ${fmtNum(sData.cust)}名</span>
+          </td>`;
+        }
+      }
+      html += `<td class="total-col">
+        <span class="cell-main-val">${kpiDb.total.hasData ? fmtYen(kpiDb.total.arpu) : "—"}</span>
+        <span class="cell-sub-val">${fmtYen(kpiDb.total.rev)} / ${fmtNum(kpiDb.total.cust)}名</span>
+      </td></tr>`;
+
+      // Row 3: 退会率
+      html += `<tr><td>📉 退会率 ${kpiDb.isFallbackPrev ? `<span class="ref-prev-chip">${escapeHtml(kpiDb.referenceMonth)}</span>` : ""}</td>`;
+      for (const st of BASE_STORES) {
+        const sData = kpiDb.stores[st];
+        if (!sData || !sData.hasData) {
+          html += `<td class="zero-val">—<span class="cell-sub-val">対象外</span></td>`;
+        } else {
+          html += `<td>
+            <span class="cell-main-val">${sData.churnRate.toFixed(1)}%</span>
+            <span class="cell-sub-val">退会 ${fmtNum(sData.quit)} / 在籍 ${fmtNum(sData.cust)}名</span>
+          </td>`;
+        }
+      }
+      html += `<td class="total-col">
+        <span class="cell-main-val">${kpiDb.total.hasData ? kpiDb.total.churnRate.toFixed(1) + "%" : "—"}</span>
+        <span class="cell-sub-val">退会 ${fmtNum(kpiDb.total.quit)} / 在籍 ${fmtNum(kpiDb.total.cust)}名</span>
+      </td></tr>`;
+
+      html += `</tbody></table>`;
+      document.getElementById("kpiMatrixWrap").innerHTML = html;
+
+      document.getElementById("kpiFootnoteBox").innerHTML = `
+        📌 <strong>算出定義：</strong>
+        新規問合せキャンセル率 ＝ <code>キャンセル件数 ÷ 問合せ総数</code>（問合せ集計表） ／
+        既存客単価 ＝ <code>既存売上高 ÷ 既存顧客数</code>（MUSE FIT重要指標DB） ／
+        退会率 ＝ <code>退会者数 ÷ 既存顧客数</code>（MUSE FIT重要指標DB・MF横川店＋MF並木店）
+      `;
+
+      renderKpiTrends();
+    }
+
+    function renderKpiTrends() {
+      const kpiMonths = Object.keys(state.data.kpiByMonth || {}).filter(m => m >= "2026/06").sort().slice(-6);
+      if (kpiMonths.length === 0) return;
+
+      const cancelSeries = kpiMonths.map(m => {
+        const recs = filterInquiriesByPeriod(m, state.cancelBasis);
+        const c = recs.filter(r => r.result === "キャンセル").length;
+        const val = recs.length ? (c / recs.length) * 100 : 0;
+        return { m, val, label: val.toFixed(1) + "%" };
+      });
+
+      const arpuSeries = kpiMonths.map(m => {
+        const s = computeKpiDbStatsForPeriod(m);
+        return { m, val: s.total.arpu, label: "¥" + Math.round(s.total.arpu / 1000) + "k" };
+      });
+
+      const churnSeries = kpiMonths.map(m => {
+        const s = computeKpiDbStatsForPeriod(m);
+        return { m, val: s.total.churnRate, label: s.total.churnRate.toFixed(1) + "%" };
+      });
+
+      const buildChartCard = (title, series) => {
+        const max = Math.max(...series.map(x => x.val), 1);
+        return `
+          <div class="trend-card">
+            <div class="trend-card-title">
+              <span>${escapeHtml(title)}</span>
+              <span style="font-size:10.5px; color:#777;">全店合計推移</span>
+            </div>
+            <div class="bar-chart-cols">
+              ${series.map(pt => {
+                const h = Math.max(6, Math.round((pt.val / max) * 86));
+                const isAct = pt.m === state.selectedMonth;
+                return `
+                  <div class="bar-col ${isAct ? "active-month" : ""}">
+                    <div class="bar-col-val">${escapeHtml(pt.label)}</div>
+                    <div class="bar-col-fill" style="height:${h}px;"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="bar-labels-row">
+              ${series.map(pt => `<div>${escapeHtml(pt.m.slice(5))}月</div>`).join("")}
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById("kpiTrendGrid").innerHTML =
+        buildChartCard("📈 新規問合せキャンセル率 推移", cancelSeries) +
+        buildChartCard("💎 既存客単価 推移", arpuSeries) +
+        buildChartCard("📉 退会率 推移", churnSeries);
+    }
+
+    function renderMonthlySections() {
+      renderMonthControls();
+      const records = filterInquiriesByPeriod(state.selectedMonth, "trialMonth");
+      renderMiniSummaryStrip(records);
+      renderTrialMatrix(records);
+      renderSalesMatrix(records);
+      renderKpiSection();
+    }
+
+    /* =========================================================
+       Drill-down Modal
+       ========================================================= */
+    function openDrillModal(title, records) {
+      document.getElementById("drillModalTitle").textContent = title;
+      const body = document.getElementById("drillModalBody");
+
+      if (!records || records.length === 0) {
+        body.innerHTML = `<p style="text-align:center; color:#777;">該当データがありません</p>`;
+      } else {
+        const sorted = [...records].sort((a, b) => (a.trialDate || "").localeCompare(b.trialDate || ""));
+        body.innerHTML = `
+          <div class="table-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>お客様名</th>
+                  <th>店舗</th>
+                  <th>体験日 / 時間</th>
+                  <th>担当者</th>
+                  <th>結果</th>
+                  <th>コース分類 / コース</th>
+                  <th>金額</th>
+                  <th>備考</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sorted.map(r => `
+                  <tr>
+                    <td>
+                      <strong>${escapeHtml(r.name)}</strong> 様
+                      ${r.age ? `<div style="font-size:10.5px; color:#888;">年齢: ${escapeHtml(r.age)} ／ 経路: ${escapeHtml(r.channel || "-")}</div>` : ""}
+                    </td>
+                    <td style="text-align:center;">${storeBadgeHtml(r.store)}</td>
+                    <td style="text-align:center;">${escapeHtml(r.trialDate || "未定")} ${escapeHtml(r.trialTime || "")}</td>
+                    <td style="text-align:center;">${escapeHtml(r.staff || "-")}</td>
+                    <td style="text-align:center;">${resultBadgeHtml(r.result)}</td>
+                    <td style="text-align:left;">${escapeHtml(r.courseCategory || "-")}${r.course ? " / " + escapeHtml(r.course) : ""}</td>
+                    <td>${r.amount ? fmtYen(r.amount) : "—"}</td>
+                    <td style="text-align:left; max-width:240px; white-space:normal; font-size:11.5px; color:#555;">${escapeHtml(r.note || "")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById("drillModal").classList.add("open");
+    }
+
+    /* =========================================================
+       Live GAS Sync
+       ========================================================= */
+    function getConfiguredGasUrl() {
+      return (localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL || "https://script.google.com/macros/s/AKfycbzLDkuCWHL_31TsMJX4h7u_y3-wqL5W8vT3zCbxNKUuWSCZ26JnDtAHOmZ_ZYR9HhMK3Q/exec").trim();
+    }
+
+    async function syncFromGas(manual = false) {
+      const url = getConfiguredGasUrl();
+      if (!url) {
+        if (manual) {
+          document.getElementById("configModal").classList.add("open");
+          showToast("⚙️ GASウェブアプリURLを設定するとリアルタイム同期できます");
+        }
+        return;
+      }
+
+      const btn = document.getElementById("btnSyncNow");
+      const origText = btn.textContent;
+      btn.textContent = "⏳ 同期中...";
+      btn.disabled = true;
+
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.error) throw new Error(json.message || "GAS側でエラーが発生しました");
+        if (!Array.isArray(json.inquiries)) throw new Error("データ形式が不正です");
+
+        state.data = json;
+        state.isLiveSynced = true;
+        renderSyncStatus();
+        renderTodayTrials();
+        renderMonthlySections();
+        if (manual) showToast("✅ スプレッドシートの最新データを同期しました");
+      } catch (err) {
+        const bar = document.getElementById("syncStatusBar");
+        bar.className = "status-bar status-error";
+        document.getElementById("syncStatusText").textContent = "⚠️ リアルタイム同期に失敗したため内蔵データを表示しています";
+        document.getElementById("syncStatusMeta").textContent = String(err.message || err);
+        if (manual) showToast("⚠️ 同期失敗: URLまたは公開権限（「全員」）をご確認ください");
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    /* =========================================================
+       Initialize & Bind Events
+       ========================================================= */
+    function init() {
+      state.selectedMonth = pickDefaultMonth();
+
+      renderSyncStatus();
+      renderTodayTrials();
+      renderMonthlySections();
+
+      // Top navigation smooth scroll
+      document.querySelectorAll(".nav-pill[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.dataset.jump);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // Today schedule controls
+      document.getElementById("todayDatePicker").addEventListener("change", e => {
+        if (e.target.value) {
+          state.todayDate = e.target.value;
+          state.todayRange = "day";
+          syncTodayRangePills();
+          renderTodayTrials();
+        }
+      });
+
+      document.getElementById("btnPrevDay").addEventListener("click", () => {
+        state.todayDate = addDaysISO(state.todayDate, -1);
+        state.todayRange = "day";
+        syncTodayRangePills();
+        renderTodayTrials();
+      });
+
+      document.getElementById("btnNextDay").addEventListener("click", () => {
+        state.todayDate = addDaysISO(state.todayDate, 1);
+        state.todayRange = "day";
+        syncTodayRangePills();
+        renderTodayTrials();
+      });
+
+      document.getElementById("btnResetToday").addEventListener("click", () => {
+        state.todayDate = getLocalTodayISO();
+        state.todayRange = "day";
+        syncTodayRangePills();
+        renderTodayTrials();
+      });
+
+      document.querySelectorAll("#todayRangePills .pill-switch-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.todayRange = btn.dataset.range;
+          syncTodayRangePills();
+          renderTodayTrials();
+        });
+      });
+
+      document.getElementById("todayStoreFilter").addEventListener("change", e => {
+        state.todayStore = e.target.value;
+        renderTodayTrials();
+      });
+
+      // Month dropdown
+      document.getElementById("monthSelectDropdown").addEventListener("change", e => {
+        state.selectedMonth = e.target.value;
+        renderMonthlySections();
+      });
+
+      // Toggle individual enrolled list
+      document.getElementById("btnToggleJoinList").addEventListener("click", () => {
+        state.showJoinDetail = !state.showJoinDetail;
+        const records = filterInquiriesByPeriod(state.selectedMonth, "trialMonth");
+        renderSalesMatrix(records);
+      });
+
+      // Cancel rate basis toggle
+      document.querySelectorAll("#cancelBasisPills .pill-switch-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cancelBasis = btn.dataset.basis;
+          document.querySelectorAll("#cancelBasisPills .pill-switch-btn").forEach(b =>
+            b.classList.toggle("active", b.dataset.basis === state.cancelBasis)
+          );
+          renderKpiSection();
+        });
+      });
+
+      // Modals
+      document.getElementById("btnCloseDrill").addEventListener("click", () => {
+        document.getElementById("drillModal").classList.remove("open");
+      });
+      document.getElementById("drillModal").addEventListener("click", e => {
+        if (e.target.id === "drillModal") e.target.classList.remove("open");
+      });
+
+      document.getElementById("btnOpenConfig").addEventListener("click", () => {
+        document.getElementById("gasUrlInput").value = getConfiguredGasUrl();
+        document.getElementById("configModal").classList.add("open");
+      });
+      document.getElementById("btnCloseConfig").addEventListener("click", () => {
+        document.getElementById("configModal").classList.remove("open");
+      });
+      document.getElementById("configModal").addEventListener("click", e => {
+        if (e.target.id === "configModal") e.target.classList.remove("open");
+      });
+
+      document.getElementById("btnSaveGasUrl").addEventListener("click", () => {
+        const val = document.getElementById("gasUrlInput").value.trim();
+        if (val) {
+          localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+          document.getElementById("configModal").classList.remove("open");
+          syncFromGas(true);
+        } else {
+          showToast("URLを入力してください");
+        }
+      });
+
+      document.getElementById("btnClearGasUrl").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY_GAS_URL);
+        document.getElementById("gasUrlInput").value = "";
+        state.data = INITIAL_DATA;
+        state.isLiveSynced = false;
+        document.getElementById("configModal").classList.remove("open");
+        renderSyncStatus();
+        renderTodayTrials();
+        renderMonthlySections();
+        showToast("初期内蔵データ表示に戻しました");
+      });
+
+      document.getElementById("btnSyncNow").addEventListener("click", () => syncFromGas(true));
+
+      // Auto-sync on startup if GAS URL is configured
+      if (getConfiguredGasUrl()) {
+        syncFromGas(false);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
